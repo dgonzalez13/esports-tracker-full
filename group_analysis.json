@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "analysis_scope": "historical TXT; h2h_alerts are operational JSONL-filtered",
-  "generated_at": "28/11/2026 16:29:40 CET",
+  "generated_at": "28/11/2026 16:40:57 CET",
   "league": "EADRIATIC",
   "files_count": 197,
   "data_from": "20260516",
@@ -492,10 +492,10 @@
         "Gael",
         "Juan"
       ],
-      "target_repr": "{'Haidan', 'Alexander', 'Juan', 'Gael', 'Kai'}",
+      "target_repr": "{'Gael', 'Kai', 'Alexander', 'Juan', 'Haidan'}",
       "h2h_keys": [
-        "Haidan",
         "Kai",
+        "Haidan",
         "Alexander",
         "Juan",
         "Gael"
@@ -610,8 +610,13 @@
       ],
       "dominance": [
         {
-          "player": "Haidan",
+          "player": "Gael",
           "wins": 2,
+          "rivals": 4
+        },
+        {
+          "player": "Kai",
+          "wins": 1,
           "rivals": 4
         },
         {
@@ -625,13 +630,8 @@
           "rivals": 4
         },
         {
-          "player": "Gael",
+          "player": "Haidan",
           "wins": 2,
-          "rivals": 4
-        },
-        {
-          "player": "Kai",
-          "wins": 1,
           "rivals": 4
         }
       ],
@@ -1755,7 +1755,7 @@
             "Scorpion",
             "Walnut"
           ],
-          "target_repr": "{'Punk', 'Kenzo', 'Walnut', 'Voodoo', 'Scorpion'}",
+          "target_repr": "{'Kenzo', 'Walnut', 'Voodoo', 'Punk', 'Scorpion'}",
           "h2h_keys": [
             "Voodoo",
             "Scorpion",
@@ -1881,11 +1881,6 @@
           ],
           "dominance": [
             {
-              "player": "Punk",
-              "wins": 2,
-              "rivals": 4
-            },
-            {
               "player": "Kenzo",
               "wins": 0,
               "rivals": 4
@@ -1898,6 +1893,11 @@
             {
               "player": "Voodoo",
               "wins": 0,
+              "rivals": 4
+            },
+            {
+              "player": "Punk",
+              "wins": 2,
               "rivals": 4
             },
             {
@@ -2565,12 +2565,12 @@
             "Jose",
             "King"
           ],
-          "target_repr": "{'King', 'Fred', 'Jose', 'Habibi', 'Vendetta'}",
+          "target_repr": "{'Fred', 'Vendetta', 'Jose', 'King', 'Habibi'}",
           "h2h_keys": [
             "Fred",
+            "Vendetta",
             "Jose",
             "Habibi",
-            "Vendetta",
             "King"
           ],
           "coincidencias_5": 1,
@@ -2583,33 +2583,33 @@
               "player": "Fred",
               "W": 4,
               "D": 1,
-              "L": 2,
-              "win_pct": 57.14285714285714,
-              "loss_pct": 28.57142857142857
+              "L": 3,
+              "win_pct": 50.0,
+              "loss_pct": 37.5
             },
             {
               "player": "Habibi",
               "W": 1,
               "D": 2,
-              "L": 4,
-              "win_pct": 14.285714285714285,
-              "loss_pct": 57.14285714285714
+              "L": 5,
+              "win_pct": 12.5,
+              "loss_pct": 62.5
             },
             {
               "player": "Jose",
-              "W": 0,
+              "W": 1,
               "D": 2,
               "L": 5,
-              "win_pct": 0.0,
-              "loss_pct": 71.42857142857143
+              "win_pct": 12.5,
+              "loss_pct": 62.5
             },
             {
               "player": "King",
-              "W": 3,
+              "W": 4,
               "D": 2,
               "L": 2,
-              "win_pct": 42.857142857142854,
-              "loss_pct": 28.57142857142857
+              "win_pct": 50.0,
+              "loss_pct": 25.0
             },
             {
               "player": "Vendetta",
@@ -2666,22 +2666,22 @@
             {
               "position": 1,
               "player": "Fred",
-              "score": -28.99024317174723
+              "score": -29.80193148343554
             },
             {
               "position": 2,
               "player": "King",
-              "score": -39.107974970043934
+              "score": -37.90667626874523
             },
             {
               "position": 3,
               "player": "Jose",
-              "score": -56.37200389677229
+              "score": -56.11208326185166
             },
             {
               "position": 4,
               "player": "Habibi",
-              "score": -60.80285076497197
+              "score": -60.98142219354341
             },
             {
               "position": 5,
@@ -2691,12 +2691,12 @@
           ],
           "dominance": [
             {
-              "player": "King",
-              "wins": 1,
+              "player": "Fred",
+              "wins": 0,
               "rivals": 4
             },
             {
-              "player": "Fred",
+              "player": "Vendetta",
               "wins": 0,
               "rivals": 4
             },
@@ -2706,12 +2706,12 @@
               "rivals": 4
             },
             {
-              "player": "Habibi",
-              "wins": 0,
+              "player": "King",
+              "wins": 1,
               "rivals": 4
             },
             {
-              "player": "Vendetta",
+              "player": "Habibi",
               "wins": 0,
               "rivals": 4
             }
@@ -2719,15 +2719,15 @@
           "h2h_ranking": [
             {
               "player": "Fred",
-              "score": 40.32663316582914,
-              "matches": 796,
-              "weighted_score": 32100.0
+              "score": 40.276035131744045,
+              "matches": 797,
+              "weighted_score": 32100.000000000004
             },
             {
               "player": "Habibi",
-              "score": 36.330498177399754,
-              "matches": 823,
-              "weighted_score": 29899.999999999996
+              "score": 36.286407766990294,
+              "matches": 824,
+              "weighted_score": 29900.000000000004
             },
             {
               "player": "Vendetta",
@@ -2737,23 +2737,23 @@
             },
             {
               "player": "Jose",
-              "score": 37.980769230769226,
-              "matches": 416,
-              "weighted_score": 15799.999999999998
+              "score": 38.1294964028777,
+              "matches": 417,
+              "weighted_score": 15900.0
             },
             {
               "player": "King",
-              "score": 41.28787878787879,
-              "matches": 264,
-              "weighted_score": 10900.0
+              "score": 41.509433962264154,
+              "matches": 265,
+              "weighted_score": 11000.0
             }
           ],
           "betting": {
             "back": {
               "player": "King",
-              "score": 41.28787878787879,
-              "matches": 264,
-              "weighted_score": 10900.0,
+              "score": 41.509433962264154,
+              "matches": 265,
+              "weighted_score": 11000.0,
               "best_matchups": [
                 {
                   "rival": "Vendetta",
@@ -2908,9 +2908,9 @@
                 },
                 {
                   "rival": "King",
-                  "win_pct": 45.45454545454545,
-                  "loss_pct": 32.72727272727273,
-                  "matches": 55
+                  "win_pct": 44.642857142857146,
+                  "loss_pct": 33.92857142857143,
+                  "matches": 56
                 },
                 {
                   "rival": "Vendetta",
@@ -2931,9 +2931,9 @@
                 },
                 {
                   "rival": "Jose",
-                  "win_pct": 40.17857142857143,
-                  "loss_pct": 41.517857142857146,
-                  "matches": 224
+                  "win_pct": 40.0,
+                  "loss_pct": 41.77777777777778,
+                  "matches": 225
                 },
                 {
                   "rival": "King",
@@ -2960,9 +2960,9 @@
                 },
                 {
                   "rival": "Habibi",
-                  "win_pct": 41.517857142857146,
-                  "loss_pct": 40.17857142857143,
-                  "matches": 224
+                  "win_pct": 41.77777777777778,
+                  "loss_pct": 40.0,
+                  "matches": 225
                 },
                 {
                   "rival": "King",
@@ -2983,9 +2983,9 @@
               "rivals": [
                 {
                   "rival": "Fred",
-                  "win_pct": 32.72727272727273,
-                  "loss_pct": 45.45454545454545,
-                  "matches": 55
+                  "win_pct": 33.92857142857143,
+                  "loss_pct": 44.642857142857146,
+                  "matches": 56
                 },
                 {
                   "rival": "Habibi",
@@ -3075,16 +3075,16 @@
                   "rival": "King",
                   "W": 25,
                   "D": 12,
-                  "L": 18,
-                  "matches": 55,
-                  "win_pct": 45.45454545454545,
-                  "draw_pct": 21.818181818181817,
-                  "loss_pct": 32.72727272727273,
-                  "seq": "DDVDDVEVDDVDVVEEVDVEEDVDVEDVVVDEVEDVVDDEVVEVEVDDDVVEVVV",
-                  "last5": "VEVVV",
-                  "last10": "VDDDVVEVVV",
-                  "stk_win": 3,
-                  "stk_lose": 6
+                  "L": 19,
+                  "matches": 56,
+                  "win_pct": 44.642857142857146,
+                  "draw_pct": 21.428571428571427,
+                  "loss_pct": 33.92857142857143,
+                  "seq": "DDVDDVEVDDVDVVEEVDVEEDVDVEDVVVDEVEDVVDDEVVEVEVDDDVVEVVVD",
+                  "last5": "EVVVD",
+                  "last10": "DDDVVEVVVD",
+                  "stk_win": 0,
+                  "stk_lose": 0
                 },
                 {
                   "rival": "Vendetta",
@@ -3125,16 +3125,16 @@
                   "rival": "Jose",
                   "W": 90,
                   "D": 41,
-                  "L": 93,
-                  "matches": 224,
-                  "win_pct": 40.17857142857143,
-                  "draw_pct": 18.303571428571427,
-                  "loss_pct": 41.517857142857146,
-                  "seq": "EVDVDDDVDVDVVDVDVVDDEVEDDEEDEEDDDVDEEEDVVEDDDVVDVEVDDDEVDEVVVDDVDDDVEDDEVDEDDDVDVV",
-                  "last5": "DVDVV",
-                  "last10": "VDEDDDVDVV",
-                  "stk_win": 2,
-                  "stk_lose": 2
+                  "L": 94,
+                  "matches": 225,
+                  "win_pct": 40.0,
+                  "draw_pct": 18.22222222222222,
+                  "loss_pct": 41.77777777777778,
+                  "seq": "EVDVDDDVDVDVVDVDVVDDEVEDDEEDEEDDDVDEEEDVVEDDDVVDVEVDDDEVDEVVVDDVDDDVEDDEVDEDDDVDVVD",
+                  "last5": "VDVVD",
+                  "last10": "DEDDDVDVVD",
+                  "stk_win": 0,
+                  "stk_lose": 0
                 },
                 {
                   "rival": "King",
@@ -3188,18 +3188,18 @@
                 },
                 {
                   "rival": "Habibi",
-                  "W": 93,
+                  "W": 94,
                   "D": 41,
                   "L": 90,
-                  "matches": 224,
-                  "win_pct": 41.517857142857146,
-                  "draw_pct": 18.303571428571427,
-                  "loss_pct": 40.17857142857143,
-                  "seq": "EDVDVVVDVDVDDVDVDDVVEDEVVEEVEEVVVDVEEEVDDEVVVDDVDEDVVVEDVEDDDVVDVVVDEVVEDVEVVVDVDD",
-                  "last5": "VDVDD",
-                  "last10": "DVEVVVDVDD",
-                  "stk_win": 0,
-                  "stk_lose": 0
+                  "matches": 225,
+                  "win_pct": 41.77777777777778,
+                  "draw_pct": 18.22222222222222,
+                  "loss_pct": 40.0,
+                  "seq": "EDVDVVVDVDVDDVDVDDVVEDEVVEEVEEVVVDVEEEVDDEVVVDDVDEDVVVEDVEDDDVVDVVVDEVVEDVEVVVDVDDV",
+                  "last5": "DVDDV",
+                  "last10": "VEVVVDVDDV",
+                  "stk_win": 1,
+                  "stk_lose": 1
                 },
                 {
                   "rival": "King",
@@ -3238,18 +3238,18 @@
               "rivals": [
                 {
                   "rival": "Fred",
-                  "W": 18,
+                  "W": 19,
                   "D": 12,
                   "L": 25,
-                  "matches": 55,
-                  "win_pct": 32.72727272727273,
-                  "draw_pct": 21.818181818181817,
-                  "loss_pct": 45.45454545454545,
-                  "seq": "VVDVVDEDVVDVDDEEDVDEEVDVDEVDDDVEDEVDDVVEDDEDEDVVVDDEDDD",
-                  "last5": "DEDDD",
-                  "last10": "DVVVDDEDDD",
-                  "stk_win": 0,
-                  "stk_lose": 0
+                  "matches": 56,
+                  "win_pct": 33.92857142857143,
+                  "draw_pct": 21.428571428571427,
+                  "loss_pct": 44.642857142857146,
+                  "seq": "VVDVVDEDVVDVDDEEDVDEEVDVDEVDDDVEDEVDDVVEDDEDEDVVVDDEDDDV",
+                  "last5": "EDDDV",
+                  "last10": "VVVDDEDDDV",
+                  "stk_win": 1,
+                  "stk_lose": 1
                 },
                 {
                   "rival": "Habibi",
@@ -3859,10 +3859,10 @@
             "Gael",
             "Juan"
           ],
-          "target_repr": "{'Haidan', 'Alexander', 'Juan', 'Gael', 'Kai'}",
+          "target_repr": "{'Gael', 'Kai', 'Alexander', 'Juan', 'Haidan'}",
           "h2h_keys": [
-            "Haidan",
             "Kai",
+            "Haidan",
             "Alexander",
             "Juan",
             "Gael"
@@ -3977,8 +3977,13 @@
           ],
           "dominance": [
             {
-              "player": "Haidan",
+              "player": "Gael",
               "wins": 2,
+              "rivals": 4
+            },
+            {
+              "player": "Kai",
+              "wins": 1,
               "rivals": 4
             },
             {
@@ -3992,13 +3997,8 @@
               "rivals": 4
             },
             {
-              "player": "Gael",
+              "player": "Haidan",
               "wins": 2,
-              "rivals": 4
-            },
-            {
-              "player": "Kai",
-              "wins": 1,
               "rivals": 4
             }
           ],
