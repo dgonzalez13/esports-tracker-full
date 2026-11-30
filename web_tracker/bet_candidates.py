@@ -98,6 +98,44 @@ def remaining_first_win_text(rival):
     return f'[{label}: {row["win_pct"]:.2f}% (n={row["sample"]})]'
 
 
+def draw_candidate(rival, league):
+    """Earliest available 4/5/6 deadline with >80% conditional first-draw history."""
+    sequence = rival.get('current_pair_sequence', rival.get('sequence', ''))
+    stats = rival.get('pair_stats', {})
+    total, draws = stats.get('complete_series', 0), stats.get('draw_series', 0)
+    if 'E' in sequence or not total or not 0 <= draws <= total or draws * 100 <= total * 80:
+        return None
+    effective_total = max(0, 6 - rival.get('pair_cancelled', 0))
+    for horizon in (4, 5, 6):
+        if not len(sequence) < horizon <= effective_total:
+            continue
+        row = next((r for r in stats.get('draw_horizons', [])
+                    if r['initial_without_draw'] == len(sequence) and r['horizon'] == horizon), {})
+        if not row.get('sample') or row.get('draw_pct') is None or row['draw_pct'] <= 80:
+            continue
+        remaining = horizon - len(sequence)
+        fixtures = candidate_fixtures(rival, league, remaining)
+        if not fixtures and (league != 'EADRIATIC' or not rival.get('calendarless_allowed', True)):
+            return None
+        hours = [datetime.fromisoformat(f['timestamp']).astimezone(ZoneInfo('Europe/Madrid'))
+                 .strftime('%H:%M') for f in fixtures]
+        line = f'[{len(sequence) + 1}] ' + (' --- '.join(hours) if hours else missing_schedule_text(rival))
+        if fixtures and fixtures[0].get('estimated'):
+            line += ' [Horario estimado; validar manualmente]'
+        if fixtures and fixtures[0].get('started'):
+            line += ' [Iniciado: pendiente de resultado; numero provisional]'
+        if fixtures and len(fixtures) < remaining:
+            line += f' [Faltan {remaining - len(fixtures)} horarios por publicar]'
+        if rival.get('pair_cancelled'):
+            line += f' [{rival["pair_cancelled"]} cancelado(s); maximo {effective_total} partidos efectivos]'
+        if row['sample'] < 10:
+            line += ' [Muestra pequena]'
+        line += (f' [E del {len(sequence) + 1} al {horizon} | sin E en los {len(sequence)} previos: '
+                 f'{row["draw_pct"]:.2f}% (n={row["sample"]})]')
+        return horizon, fixtures[0]['timestamp'] if fixtures else '9999', line, row['sample']
+    return None
+
+
 def candidate(rival, horizon, league=None):
     sequence = rival.get('current_pair_sequence', rival.get('sequence', ''))
     effective_total = max(0, 6 - rival.get('pair_cancelled', 0))

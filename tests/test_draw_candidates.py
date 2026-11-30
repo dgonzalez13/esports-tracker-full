@@ -1,0 +1,76 @@
+import unittest
+
+from web_tracker.bet_candidates import draw_candidate
+from web_tracker.generate_site import render_draw_candidates
+from tests.test_bet_candidates import CandidateTests
+from tests.test_underdog_matchups import UnderdogMatchupTests
+
+
+class DrawCandidateTests(unittest.TestCase):
+    def rival(self, played=2):
+        rival = CandidateTests().rival()
+        rival['current_pair_sequence'] = 'V' * played
+        rival['pair_stats'].update(complete_series=10, draw_series=9,
+            draw_horizons=[dict(initial_without_draw=played, horizon=h, sample=9, draw_pct=90)
+                           for h in (4, 5, 6)])
+        return rival
+
+    def test_selects_first_qualifying_deadline_and_own_sample(self):
+        rival = self.rival()
+        for expected in (4, 5, 6):
+            result = draw_candidate(rival, 'GT')
+            self.assertEqual(result[0], expected)
+            self.assertIn(f'E del 3 al {expected}', result[2])
+            self.assertIn('90.00% (n=9)', result[2])
+            self.assertIn('Muestra pequena', result[2])
+            rival['pair_stats']['draw_horizons'][expected - 4]['draw_pct'] = 80
+        self.assertIsNone(draw_candidate(rival, 'GT'))
+
+    def test_no_draw_yet_known_sample_and_available_deadline_required(self):
+        rival = self.rival()
+        rival['current_pair_sequence'] = 'VE'
+        self.assertIsNone(draw_candidate(rival, 'GT'))
+        rival = self.rival(5)
+        self.assertEqual(draw_candidate(rival, 'GT')[0], 6)
+        rival['pair_cancelled'] = 1
+        self.assertIsNone(draw_candidate(rival, 'GT'))
+        rival = self.rival()
+        rival['pair_stats']['draw_series'] = 8
+        self.assertIsNone(draw_candidate(rival, 'GT'))
+        rival['pair_stats']['draw_series'] = 9
+        for row in rival['pair_stats']['draw_horizons']:
+            row['sample'] = 0
+        self.assertIsNone(draw_candidate(rival, 'GT'))
+
+    def test_calendar_recovery_and_pending_estimates(self):
+        rival = self.rival()
+        rival['pair_fixtures'] = []
+        self.assertIsNone(draw_candidate(rival, 'GT'))
+        self.assertIn('Sin calendario', draw_candidate(rival, 'EADRIATIC')[2])
+        rival['calendarless_allowed'] = False
+        self.assertIsNone(draw_candidate(rival, 'EADRIATIC'))
+        rival['inferred_pair'] = {'estimated_fixtures': [{
+            'timestamp': '2026-11-30T12:00:00+00:00', 'estimated': True, 'started': True}]}
+        line = draw_candidate(rival, 'EADRIATIC')[2]
+        self.assertTrue(line.startswith('[3] 13:00'))
+        self.assertIn('Horario estimado', line)
+        self.assertIn('pendiente de resultado', line)
+
+    def test_render_deduplicates_both_directions_and_has_scoped_filter(self):
+        data, rival = UnderdogMatchupTests().data()
+        rival.update(self.rival(0))
+        group = data['leagues']['GT']['groups'][0]
+        group['recent_h2h']['players'].append({'player': 'Fox', 'rivals': [dict(rival, rival='David')]})
+        data['leagues']['GT']['groups'] *= 2
+        html = render_draw_candidates(data)
+        self.assertEqual(html.count('GT David - Fox'), 1)
+        self.assertIn('data-first-match="true"', html)
+        self.assertEqual(html.count('class="hide-first-match"'), 3)
+        self.assertIn('#draw-candidates .candidate-horizon', html)
+        self.assertIn('draw-small-sample', html)
+        data['h2h_exclusions'] = [('GT', 'fox', 'david')]
+        self.assertNotIn('GT David - Fox', render_draw_candidates(data))
+
+
+if __name__ == '__main__':
+    unittest.main()

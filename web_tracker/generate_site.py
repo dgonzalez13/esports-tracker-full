@@ -27,7 +27,7 @@ from web_tracker.player_indicators import decorate_player_names
 from web_tracker.pair_series_schedule import pair_series_schedule, cancelled_pair_counts
 from web_tracker.daily_pair_watch import daily_pair_sequences, next_pair_time, daily_pair_events, daily_watch_state
 from web_tracker.eadriatic_inference import infer_eadriatic_pairs, load_starts, official_eadriatic_available
-from web_tracker.bet_candidates import candidate, six_rating, repeat_candidate, first_win_window_candidate, candidate_fixtures
+from web_tracker.bet_candidates import candidate, six_rating, repeat_candidate, first_win_window_candidate, candidate_fixtures, draw_candidate
 from web_tracker.historical_pair_series import load_daily_pair_sequences, enrich_pair_stats
 from selected_players import (
     bettable_player_keys, excluded_player_keys, is_operational_record,
@@ -308,6 +308,7 @@ def render_page(data, current_streaks, current_streaks_v2=None, schedule=None):
     {render_daily_pair_watch(data, current_streaks_v2)}
     {render_draw_series_pairs(data)}
     {render_bet_candidates(data)}
+    {render_draw_candidates(data)}
     {render_underdog_matchups(data)}
     {render_first_win_followups(data)}
     {render_first_win_window_candidates(data)}
@@ -1786,6 +1787,56 @@ def render_bet_candidates(data):
             + ''.join(sections) + '</section><script>'
             + (BASE / 'web_tracker' / 'candidate_start_filter.js').read_text(encoding='utf-8')
             + '</script>')
+
+
+def render_draw_candidates(data):
+    excluded = {tuple(item) for item in data.get('h2h_exclusions', [])}
+    selected = {}
+    for league, payload in data.get('leagues', {}).items():
+        for group in candidate_groups(data, league, payload):
+            for player in group.get('recent_h2h', {}).get('players', []):
+                for rival in player.get('rivals', []):
+                    a, b = player['player'], rival['rival']
+                    if (not new_table_pair_allowed(data, league, a, b)
+                            or (league, name_key(a), name_key(b)) in excluded
+                            or (league, name_key(b), name_key(a)) in excluded):
+                        continue
+                    result = draw_candidate(rival, league)
+                    if result is None:
+                        continue
+                    horizon, order, line, sample = result
+                    identity = (league, *sorted((name_key(a), name_key(b))))
+                    selected.setdefault(identity, (horizon, order, line, sample, league, a, b))
+    sections = []
+    for horizon in (4, 5, 6):
+        lines = []
+        for _, _, line, sample, league, a, b in sorted(
+                (r for r in selected.values() if r[0] == horizon), key=lambda r: (r[1], r[4:])):
+            css = ' draw-small-sample' if sample < 10 else ''
+            lines.append(f'<span class="candidate-entry{css}" data-first-match="{str(line.startswith("[1] ")).lower()}">'
+                         + text(f'{league} {a} - {b} {line}') + '</span>')
+        sections.append(f'<div class="candidate-horizon" data-horizon="{horizon}">'
+                        f'<h3>Candidatos al primer empate hasta el partido {horizon}</h3>'
+                        '<label><input type="checkbox" class="hide-first-match"> Ocultar candidatos con [1]</label>'
+                        + ('<pre class="candidate-list">' + ''.join(lines) + '</pre>' if lines
+                           else '<p>No hay candidatos que cumplan los requisitos.</p>')
+                        + '<p class="candidate-filter-empty" hidden>No hay candidatos visibles con este filtro.</p></div>')
+    return ('<section class="dashboard-section" id="draw-candidates"><h2>Candidatos al primer empate</h2>'
+            '<p class="section-subtitle">Mas del 80% de las series completas de 6 tuvieron empate y '
+            'mas del 80% de los casos comparables sin empate hasta ahora consiguieron uno antes de '
+            'terminar el plazo indicado (incluido). Se usa el primer plazo disponible: 4, despues 5 y '
+            'finalmente 6, sin duplicar parejas. Sin empate en SEC y con partidos efectivos pendientes. '
+            'Cada porcentaje muestra su propia muestra n; las muestras menores de 10 aparecen en naranja. '
+            '[n] es el siguiente partido. Horas de Madrid; los resultados pendientes no avanzan el paso. '
+            'Sin calendario solo se admite Eadriatic cuando no esta disponible el calendario oficial reciente. '
+            'Los importes no se calculan para este bloque. Los puntos de Current Streaks describen victorias '
+            'y derrotas, no la probabilidad de empate.</p>'
+            '<style>#draw-candidates .candidate-entry {display:block;} '
+            '#draw-candidates .draw-small-sample {background:#ffedd5;color:#9a3412;} '
+            '#draw-candidates .candidate-entry[hidden], #draw-candidates .candidate-filter-empty[hidden] {display:none;}</style>'
+            + ''.join(sections) + '</section><script>'
+            + (BASE / 'web_tracker' / 'candidate_start_filter.js').read_text(encoding='utf-8').replace(
+                '#bet-candidates', '#draw-candidates') + '</script>')
 
 
 def render_underdog_matchups(data):
