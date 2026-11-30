@@ -65,6 +65,7 @@ def enrich_pair_stats(stats, player_records, reference, pair, daily):
     used = 0
     aggregate_complete = []
     aggregate_draws = 0
+    aggregate_draw_observations = []
     for day, sequence in daily.items():
         affected = [(dates, seq) for dates, seq in observations if day in dates]
         if len(affected) > 1 or any(len(dates) != 1 for dates, _ in affected):
@@ -81,6 +82,8 @@ def enrich_pair_stats(stats, player_records, reference, pair, daily):
             known_six = any(horizon_observed(seq, 0, 6) for _, seq in affected)
             aggregate_complete.append((day, sequence['W'] > 0, known_six))
             aggregate_draws += sequence['D'] > 0
+            aggregate_draw_observations.append((sequence['D'] > 0,
+                any(len(seq) >= 6 or 'E' in seq[:6] for _, seq in affected)))
             used += 1
             continue
         iterator = iter(sequence)
@@ -103,6 +106,19 @@ def enrich_pair_stats(stats, player_records, reference, pair, daily):
             horizons.append(dict(league=pair[0], initial_without_win=k, horizon=horizon,
                                  sample=sample, win_pct=wins * 100 / sample if sample else None))
     complete = [seq for _, seq in observations if len(seq) == 6]
+    draw_horizons = []
+    for horizon in (4, 5, 6):
+        for k in range(horizon):
+            sequences = [seq for _, seq in observations if 'E' not in seq[:k]
+                         and (len(seq) >= horizon or 'E' in seq[k:horizon])]
+            sample = len(sequences)
+            draws = sum('E' in seq[k:horizon] for seq in sequences)
+            if horizon == 6 and k == 0:
+                extras = [draw for draw, counted in aggregate_draw_observations if not counted]
+                sample += len(extras)
+                draws += sum(extras)
+            draw_horizons.append(dict(league=pair[0], initial_without_draw=k, horizon=horizon,
+                                      sample=sample, draw_pct=draws * 100 / sample if sample else None))
     events = [(max(dates), 'V' not in seq) for dates, seq in observations if len(seq) == 6]
     events.extend((day, not win) for day, win, _ in aggregate_complete)
     # Stable sorting retains known order for multiple detailed sessions on one day.
@@ -110,6 +126,7 @@ def enrich_pair_stats(stats, player_records, reference, pair, daily):
     intervals = failure_series_metrics(failed for _, failed in events)
     return {**stats, 'pair_horizons': horizons, 'complete_series': len(complete) + len(aggregate_complete),
             'draw_series': sum('E' in seq for seq in complete) + aggregate_draws,
+            'draw_horizons': draw_horizons,
             'pair_repeat_rows': pair_repeat_statistics((pair[0], seq) for _, seq in observations),
             'first_win_followups': first_win_followups((pair[0], seq) for _, seq in observations),
             **intervals,

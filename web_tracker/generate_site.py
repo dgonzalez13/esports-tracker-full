@@ -27,7 +27,7 @@ from web_tracker.player_indicators import decorate_player_names
 from web_tracker.pair_series_schedule import pair_series_schedule, cancelled_pair_counts
 from web_tracker.daily_pair_watch import daily_pair_sequences, next_pair_time, daily_pair_events, daily_watch_state
 from web_tracker.eadriatic_inference import infer_eadriatic_pairs, load_starts, official_eadriatic_available
-from web_tracker.bet_candidates import candidate, six_rating, repeat_candidate, first_win_window_candidate
+from web_tracker.bet_candidates import candidate, six_rating, repeat_candidate, first_win_window_candidate, candidate_fixtures
 from web_tracker.historical_pair_series import load_daily_pair_sequences, enrich_pair_stats
 from selected_players import (
     bettable_player_keys, excluded_player_keys, is_operational_record,
@@ -1554,22 +1554,60 @@ def render_draw_series_pairs(data):
                     total, draws = stats.get('complete_series', 0), stats.get('draw_series', 0)
                     if not total or not 0 <= draws <= total or draws * 100 <= total * 80:
                         continue
+                    sequence = rival.get('current_pair_sequence', rival.get('sequence', ''))
+                    effective_total = max(0, 6 - rival.get('pair_cancelled', 0))
+                    remaining = effective_total - len(sequence)
+                    if 'E' in sequence or remaining <= 0:
+                        continue
+                    fixtures = candidate_fixtures(rival, league, remaining)
+                    hours = []
+                    for fixture in fixtures:
+                        stamp = datetime.fromisoformat(fixture['timestamp'])
+                        label = stamp.astimezone(ZoneInfo('Europe/Madrid')).strftime('%H:%M')
+                        if fixture.get('estimated'):
+                            label += ' (estimado)'
+                        if fixture.get('started'):
+                            label += ' (sin resultado)'
+                        hours.append(label)
+                    hours_label = ' · '.join(hours) if hours else 'Sin horarios publicados: comprobar manualmente'
+                    if hours and len(fixtures) < remaining:
+                        hours_label += f' · Faltan {remaining - len(fixtures)} horarios por publicar'
+                    if rival.get('pair_cancelled'):
+                        hours_label += f' · {rival["pair_cancelled"]} cancelado(s); {effective_total} partidos efectivos'
+                    probabilities = []
+                    for horizon in (4, 5, 6):
+                        observed = next((row for row in stats.get('draw_horizons', [])
+                            if row['initial_without_draw'] == len(sequence) and row['horizon'] == horizon), {})
+                        if horizon > effective_total or len(sequence) >= horizon:
+                            probabilities.append('Plazo no disponible')
+                        elif not observed.get('sample') or observed.get('draw_pct') is None:
+                            probabilities.append('Sin muestra (n=0)')
+                        else:
+                            probabilities.append(f'{observed["draw_pct"]:.2f}% (n={observed["sample"]})')
                     identity = (league, *sorted((name_key(a), name_key(b))))
-                    selected.setdefault(identity, (draws / total, total,
-                        [league, a, b, total, draws, fmt_pct(draws * 100 / total)]))
-    items = sorted(selected.values(), key=lambda row: (-row[0], -row[1], row[2][:3]))
+                    selected.setdefault(identity, (fixtures[0]['timestamp'] if fixtures else '9999',
+                        [league, a, b, sequence or 'Sin partidos', f'[{len(sequence) + 1}]', hours_label,
+                         total, draws, fmt_pct(draws * 100 / total), *probabilities]))
+    items = sorted(selected.values(), key=lambda row: (row[0], row[1][:3]))
     return ('<section class="dashboard-section" id="draw-series-pairs">'
-            '<h2>Parejas con empate en mas del 80% de sus series de 6</h2>'
+            '<h2>A por su primer empate · Series con empate &gt;80%</h2>'
             '<p class="section-subtitle">Parejas de los grupos configurados y parejas importadas evaluadas, '
-            'sin duplicar A-B y B-A. Solo series cerradas de exactamente 6 partidos entre ambos. '
-            'Cada serie cuenta una vez si contiene al menos un empate, aunque tenga varios. '
-            'Se incluyen totales historicos sin secuencia cuando constan los 6 resultados. '
-            'Orden: porcentaje descendente y numero de series. Sin minimo de muestra; '
-            'el porcentaje es historico, no una garantia.</p>'
-            + (render_table(['Liga', 'Jugador A', 'Jugador B', 'Series de 6 (n)',
-                             'Series con empate', '% con empate'],
-                            [item[2] for item in items], numeric_columns={3, 4, 5})
-               if items else '<p>No hay parejas con mas del 80% de series con empate.</p>')
+            'sin duplicar A-B y B-A. Mas del 80% de las series historicas completas de exactamente 6 '
+            'partidos tuvieron al menos un empate. SEC muestra los resultados de A en las ultimas 8 horas; '
+            'la pareja desaparece al registrar su primer empate o agotar los partidos efectivos. '
+            'Se asume que SEC corresponde al inicio de la serie actual. [n] indica el siguiente partido. '
+            'Horarios pendientes de Madrid, ordenados por el proximo partido; sin horario al final.</p>'
+            '<p class="section-subtitle">E≤4/5/6: al menos un empate desde el siguiente partido hasta ese '
+            'plazo, solo entre series historicas que tampoco empataron en los primeros partidos indicados '
+            'por SEC. Cada porcentaje tiene su propia muestra; las series incompletas solo cuentan si '
+            'ya se conoce un empate en el tramo. Los totales sin orden conocido solo aportan al horizonte '
+            '6 sin condicion previa. Los cancelados reducen los plazos disponibles. '
+            'Sin minimo de muestra; el porcentaje historico no garantiza un empate.</p>'
+            + (render_table(['Liga', 'Jugador A', 'Jugador B', 'SEC', 'Siguiente partido',
+                             'Horarios pendientes (Madrid)', 'Series de 6 (n)', 'Series con empate',
+                             '% con empate en 6', 'E≤4', 'E≤5', 'E≤6'],
+                            [item[1] for item in items], numeric_columns={4, 6, 7, 8, 9, 10, 11}, seq_columns={3})
+               if items else '<p>No hay parejas pendientes de primer empate que cumplan las condiciones.</p>')
             + '</section>')
 
 

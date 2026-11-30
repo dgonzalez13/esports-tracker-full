@@ -115,6 +115,7 @@ def calculate_six_match_stats(records, reference_time, minimum_prior=20, pair=No
     win_gap_horizons = defaultdict(lambda: [0, 0])
     conditional_horizons = defaultdict(lambda: [0, 0])
     pair_horizons = defaultdict(lambda: [0, 0])
+    draw_horizons = defaultdict(lambda: [0, 0])
     repeat_counts = defaultdict(lambda: [0] * 5)
     # Active counts: eligible prefixes, four successes, four horizon denominators.
     active_repeat = defaultdict(lambda: [0] * 9)
@@ -142,6 +143,13 @@ def calculate_six_match_stats(records, reference_time, minimum_prior=20, pair=No
                     followup_sequences.append((league, ''.join(r['result'] for r in matches)))
                     sequence = ''.join(r["result"] for r in matches[:6])
                     repeat_sequences.append((league, sequence))
+                    for k in range(6):
+                        if 'E' not in sequence[:k]:
+                            for horizon in (4, 5, 6):
+                                if k < horizon and (len(sequence) >= horizon or 'E' in sequence[k:horizon]):
+                                    sample = draw_horizons[(league, k, horizon)]
+                                    sample[0] += 1
+                                    sample[1] += 'E' in sequence[k:horizon]
                     for k in range(6):
                         if 'V' not in sequence[:k]:
                             for horizon in (4, 5, 6):
@@ -236,6 +244,13 @@ def calculate_six_match_stats(records, reference_time, minimum_prior=20, pair=No
             "minimum_prior": minimum_prior, "complete_series": complete,
             "zero_win_series": zero_win_series,
             "draw_series": draw_series,
+            "draw_horizons": [
+                {"league": league, "initial_without_draw": k, "horizon": horizon,
+                 "sample": sample, "draw_pct": draws / sample * 100 if sample else None}
+                for league in sorted({key[0] for key in players})
+                for horizon in (4, 5, 6) for k in range(horizon)
+                for sample, draws in [draw_horizons[(league, k, horizon)]]
+            ],
             "pair_horizons": [
                 {"league": league, "initial_without_win": k, "horizon": horizon,
                  "sample": sample, "win_pct": wins / sample * 100 if sample else None}
