@@ -121,6 +121,7 @@ def calculate_six_match_stats(records, reference_time, minimum_prior=20, pair=No
     active_repeat_gap = defaultdict(lambda: [0] * 9)
     complete = 0
     zero_win_series = 0
+    draw_series = 0
     complete_events = defaultdict(list)
     repeat_sequences = []
     followup_sequences = []
@@ -150,6 +151,7 @@ def calculate_six_match_stats(records, reference_time, minimum_prior=20, pair=No
                                     sample[1] += 'V' in sequence[k:horizon]
                 if 1 <= len(matches) <= 6 and closed:
                     complete += len(matches) == 6
+                    draw_series += len(matches) == 6 and any(r['result'] == 'E' for r in matches)
                     zero_win_series += len(matches) == 6 and not any(r['result'] == 'V' for r in matches)
                     if len(matches) == 6:
                         complete_events[(league, player, rival)].append(not any(r['result'] == 'V' for r in matches))
@@ -233,6 +235,7 @@ def calculate_six_match_stats(records, reference_time, minimum_prior=20, pair=No
             "first_win_followups": first_win_followups(followup_sequences),
             "minimum_prior": minimum_prior, "complete_series": complete,
             "zero_win_series": zero_win_series,
+            "draw_series": draw_series,
             "pair_horizons": [
                 {"league": league, "initial_without_win": k, "horizon": horizon,
                  "sample": sample, "win_pct": wins / sample * 100 if sample else None}

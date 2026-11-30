@@ -306,6 +306,7 @@ def render_page(data, current_streaks, current_streaks_v2=None, schedule=None):
     {render_eadriatic_possible_pairs(data)}
     {render_recent_group_h2h_dashboard(data)}
     {render_daily_pair_watch(data, current_streaks_v2)}
+    {render_draw_series_pairs(data)}
     {render_bet_candidates(data)}
     {render_underdog_matchups(data)}
     {render_first_win_followups(data)}
@@ -1535,6 +1536,41 @@ def candidate_groups(data, league, payload):
     if league == 'EADRIATIC':
         groups.append({'recent_h2h': {'players': data.get('inferred_eadriatic_players', [])}})
     return groups
+
+
+def render_draw_series_pairs(data):
+    excluded = {tuple(item) for item in data.get('h2h_exclusions', [])}
+    selected = {}
+    for league, payload in data.get('leagues', {}).items():
+        for group in candidate_groups(data, league, payload):
+            for player in group.get('recent_h2h', {}).get('players', []):
+                for rival in player.get('rivals', []):
+                    a, b = player['player'], rival['rival']
+                    if (not new_table_pair_allowed(data, league, a, b)
+                            or (league, name_key(a), name_key(b)) in excluded
+                            or (league, name_key(b), name_key(a)) in excluded):
+                        continue
+                    stats = rival.get('pair_stats', {})
+                    total, draws = stats.get('complete_series', 0), stats.get('draw_series', 0)
+                    if not total or not 0 <= draws <= total or draws * 100 <= total * 80:
+                        continue
+                    identity = (league, *sorted((name_key(a), name_key(b))))
+                    selected.setdefault(identity, (draws / total, total,
+                        [league, a, b, total, draws, fmt_pct(draws * 100 / total)]))
+    items = sorted(selected.values(), key=lambda row: (-row[0], -row[1], row[2][:3]))
+    return ('<section class="dashboard-section" id="draw-series-pairs">'
+            '<h2>Parejas con empate en mas del 80% de sus series de 6</h2>'
+            '<p class="section-subtitle">Parejas de los grupos configurados y parejas importadas evaluadas, '
+            'sin duplicar A-B y B-A. Solo series cerradas de exactamente 6 partidos entre ambos. '
+            'Cada serie cuenta una vez si contiene al menos un empate, aunque tenga varios. '
+            'Se incluyen totales historicos sin secuencia cuando constan los 6 resultados. '
+            'Orden: porcentaje descendente y numero de series. Sin minimo de muestra; '
+            'el porcentaje es historico, no una garantia.</p>'
+            + (render_table(['Liga', 'Jugador A', 'Jugador B', 'Series de 6 (n)',
+                             'Series con empate', '% con empate'],
+                            [item[2] for item in items], numeric_columns={3, 4, 5})
+               if items else '<p>No hay parejas con mas del 80% de series con empate.</p>')
+            + '</section>')
 
 
 def render_eadriatic_possible_pairs(data):

@@ -64,6 +64,7 @@ def enrich_pair_stats(stats, player_records, reference, pair, daily):
             observations.append((dates, ''.join(r['result'] for r in rows)))
     used = 0
     aggregate_complete = []
+    aggregate_draws = 0
     for day, sequence in daily.items():
         affected = [(dates, seq) for dates, seq in observations if day in dates]
         if len(affected) > 1 or any(len(dates) != 1 for dates, _ in affected):
@@ -79,6 +80,7 @@ def enrich_pair_stats(stats, player_records, reference, pair, daily):
                 continue
             known_six = any(horizon_observed(seq, 0, 6) for _, seq in affected)
             aggregate_complete.append((day, sequence['W'] > 0, known_six))
+            aggregate_draws += sequence['D'] > 0
             used += 1
             continue
         iterator = iter(sequence)
@@ -107,6 +109,7 @@ def enrich_pair_stats(stats, player_records, reference, pair, daily):
     events.sort(key=lambda item: item[0])
     intervals = failure_series_metrics(failed for _, failed in events)
     return {**stats, 'pair_horizons': horizons, 'complete_series': len(complete) + len(aggregate_complete),
+            'draw_series': sum('E' in seq for seq in complete) + aggregate_draws,
             'pair_repeat_rows': pair_repeat_statistics((pair[0], seq) for _, seq in observations),
             'first_win_followups': first_win_followups((pair[0], seq) for _, seq in observations),
             **intervals,
