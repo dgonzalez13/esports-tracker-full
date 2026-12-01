@@ -89,13 +89,17 @@ def candidate_fixtures(rival, league, remaining):
 def remaining_first_win_text(rival):
     """Use the historical no-win prefix matching the current series, not all series."""
     played = len(rival.get('current_pair_sequence', rival.get('sequence', '')))
+    next_row = next((row for row in rival.get('pair_stats', {}).get('next_win_rows', [])
+                     if row['initial_without_win'] == played), {})
+    def probability(row):
+        if not row.get('sample') or row.get('win_pct') is None:
+            return 'sin muestra (n=0)'
+        return f'{row["win_pct"]:.2f}% (n={row["sample"]})'
+    label = f'[Proximo partido: {probability(next_row)}]'
     if rival.get('pair_cancelled'):
-        return '[V restante: sin dato comparable por cancelaciones]'
+        return label + ' [Hasta partido 6: sin dato comparable por cancelaciones]'
     row = first_victory_sample(rival, 6)
-    label = f'V del {played + 1} al 6 | sin V en los {played} previos'
-    if not row.get('sample') or row.get('win_pct') is None:
-        return f'[{label}: sin muestra (n=0)]'
-    return f'[{label}: {row["win_pct"]:.2f}% (n={row["sample"]})]'
+    return label + f' [Hasta partido 6: {probability(row)}]'
 
 
 def draw_candidate(rival, league):

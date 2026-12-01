@@ -13,6 +13,18 @@ class ArchiveSeriesTests(unittest.TestCase):
     reference = datetime(2026, 9, 4, tzinfo=timezone.utc)
     pair = ('GT', 'david', 'fox')
 
+    def test_next_win_uses_single_observed_match_and_no_prior_victory(self):
+        result = self.stats('', {'2026-08-28': 'VDDDDD', '2026-08-29': 'DDVDDD',
+                                 '2026-08-30': 'DDDDDV', '2026-08-31': 'DD',
+                                 '2026-09-01': {'W': 2, 'D': 1, 'L': 3, 'seq': []}})
+        row = next(r for r in result['next_win_rows'] if r['initial_without_win'] == 2)
+        self.assertEqual(row['sample'], 2)
+        self.assertEqual(row['win_pct'], 50)
+        # The short DD and unordered totals cannot settle the third match.
+        row = next(r for r in result['pair_horizons']
+                   if r['initial_without_win'] == 2 and r['horizon'] == 6)
+        self.assertEqual(row['win_pct'], 100)
+
     def test_remaining_win_excludes_series_won_before_current_step(self):
         result = self.stats('', {'2026-08-30': 'VDDDDD',
                                  '2026-08-31': 'DDDVD',

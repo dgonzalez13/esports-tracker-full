@@ -6,6 +6,13 @@ from web_tracker.generate_site import matchup_win_estimates
 
 
 class SixMatchTests(unittest.TestCase):
+    def test_next_win_uses_exact_next_match_without_sliding_after_victory(self):
+        records = self.history(sequence='DDVDDD')[-6:]
+        result = calculate_six_match_stats(records, datetime(2026, 9, 3, tzinfo=timezone.utc),
+                                          pair=('GT', 'david', 'fox'))
+        self.assertEqual([(r['initial_without_win'], r['sample'], r['win_pct'])
+                          for r in result['next_win_rows']], [(0, 1, 0), (1, 1, 0), (2, 1, 100)])
+
     def test_pair_horizons_include_first_series_and_condition_on_no_win(self):
         records = self.history(sequence="DDDDVD")[-6:]
         payload = calculate_six_match_stats(records, datetime(2026, 9, 3, tzinfo=timezone.utc),

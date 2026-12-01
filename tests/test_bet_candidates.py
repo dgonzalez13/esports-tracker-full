@@ -12,6 +12,7 @@ class CandidateTests(unittest.TestCase):
     def test_remaining_win_uses_current_prefix_and_separate_sample(self):
         rival = self.rival()
         rival['current_pair_sequence'] = 'DED'
+        rival['pair_stats']['next_win_rows'] = [dict(initial_without_win=3, sample=8, win_pct=25)]
         rival['pair_stats']['pair_horizons'].extend([
             dict(initial_without_win=0, horizon=6, sample=20, win_pct=100),
             dict(initial_without_win=3, horizon=6, sample=3, win_pct=200/3),
@@ -22,7 +23,9 @@ class CandidateTests(unittest.TestCase):
                     if row['horizon'] == 4:
                         row['win_pct'] = 80
             line = candidate(rival, horizon)[1]
-            self.assertIn('V del 4 al 6 | sin V en los 3 previos: 66.67% (n=3)', line)
+            self.assertIn('Proximo partido: 25.00% (n=8)', line)
+            self.assertIn('Hasta partido 6: 66.67% (n=3)', line)
+            self.assertNotIn('V del ', line)
 
     def test_remaining_win_distinguishes_no_sample_from_zero_percent(self):
         rival = self.rival()

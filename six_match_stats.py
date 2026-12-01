@@ -61,6 +61,21 @@ def pair_repeat_statistics(sequences):
     return result
 
 
+def first_win_next_statistics(sequences):
+    """Win in the next single match, conditional on no earlier win in the series."""
+    counts = defaultdict(lambda: [0, 0])
+    for league, sequence in sequences:
+        for k, result in enumerate(sequence[:6]):
+            if 'V' in sequence[:k]:
+                break
+            sample = counts[(league, k)]
+            sample[0] += 1
+            sample[1] += result == 'V'
+    return [dict(league=league, initial_without_win=k, sample=sample,
+                 win_pct=wins * 100 / sample if sample else None)
+            for (league, k), (sample, wins) in sorted(counts.items())]
+
+
 def first_win_followups(sequences):
     """Follow-ups by first-win position, bounded by the sixth encounter."""
     counts = defaultdict(lambda: [0, 0])
@@ -240,6 +255,7 @@ def calculate_six_match_stats(records, reference_time, minimum_prior=20, pair=No
                 prior[rival].extend(matches)
     intervals = failure_series_metrics(next(iter(complete_events.values()), []) if len(complete_events) <= 1 else [])
     return {**intervals, "pair_repeat_rows": pair_repeat_statistics(repeat_sequences),
+            "next_win_rows": first_win_next_statistics(repeat_sequences),
             "first_win_followups": first_win_followups(followup_sequences),
             "minimum_prior": minimum_prior, "complete_series": complete,
             "zero_win_series": zero_win_series,
