@@ -5,6 +5,34 @@ from web_tracker.generate_site import render_first_win_window_candidates
 
 
 class WindowCandidateTests(unittest.TestCase):
+    def test_selected_deadline_keeps_stake_but_displays_sixth_probability_and_all_hours(self):
+        rival = self.rival('DV', {1: 60, 3: 91, 4: 88})
+        rival['pair_stats']['first_win_followups'][-1]['sample'] = 7
+        line = first_win_window_candidate(rival, 'GT')[1]
+        self.assertTrue(line.startswith('[3] 20 '))
+        self.assertIn('Hasta partido 5: 91.00% (n=20)', line)
+        self.assertIn('Hasta partido 6: 88.00% (n=7)', line)
+        self.assertEqual(line.count(' --- '), 3)
+        self.assertNotIn('15:00', line)  # Only four pending fixtures, not a seventh match.
+
+    def test_sixth_missing_sample_is_explicit_and_never_uses_another_first_win(self):
+        rival = self.rival('V', {1: 95, 5: 100})
+        rival['pair_stats']['first_win_followups'][-1]['sample'] = 0
+        rival['pair_stats']['first_win_followups'].append(dict(
+            league='GT', first_win_position=2, window=4, sample=50, win_pct=99))
+        line = first_win_window_candidate(rival, 'GT')[1]
+        self.assertIn('Hasta partido 2: 95.00%', line)
+        self.assertIn('Hasta partido 6: sin muestra (n=0)', line)
+        self.assertEqual(line.count(' --- '), 4)
+
+    def test_cancellations_limit_hours_and_mark_sixth_as_historical(self):
+        rival = self.rival('V', {1: 95, 5: 98})
+        rival['pair_cancelled'] = 1
+        line = first_win_window_candidate(rival, 'GT')[1]
+        self.assertIn('Hasta partido 6: 98.00% (n=20)', line)
+        self.assertIn('maximo 5 partidos efectivos', line)
+        self.assertEqual(line.count(' --- '), 3)
+
     def rival(self, sequence='V', probabilities=None):
         first = sequence.index('V')+1 if 'V' in sequence else 1
         probabilities = probabilities or {1: 60, 3: 0, 4: 0, 5: 95, 0: 0}

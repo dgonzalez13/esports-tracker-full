@@ -253,7 +253,8 @@ def first_win_window_candidate(rival, league, minimum_sample=10):
     if row['sample'] < minimum_sample:
         return None
     remaining = deadline-played
-    fixtures = candidate_fixtures(rival, league, remaining)
+    schedule_remaining = effective_total-played
+    fixtures = candidate_fixtures(rival, league, schedule_remaining)
     if not fixtures and (league != "EADRIATIC" or not rival.get("calendarless_allowed", True)):
         return None
     stake = 80 // 2**(remaining-1)
@@ -264,10 +265,21 @@ def first_win_window_candidate(rival, league, minimum_sample=10):
     if fixtures and fixtures[0].get('estimated'):
         line += ' [Horario estimado; validar manualmente]'
     line += f' [Hasta partido {deadline}: {row["win_pct"]:.2f}% (n={row["sample"]})]'
+    if deadline != 6:
+        sixth_window = 6-first if first <= 3 else 0
+        sixth = next((r for r in rows if r['league'] == league
+                      and r['first_win_position'] == first and r['window'] == sixth_window), {})
+        if sixth.get('sample') and sixth.get('win_pct') is not None:
+            line += f' [Hasta partido 6: {sixth["win_pct"]:.2f}% (n={sixth["sample"]})]'
+        else:
+            line += ' [Hasta partido 6: sin muestra (n=0)]'
+    if rival.get('pair_cancelled'):
+        line += (f' [{rival["pair_cancelled"]} cancelado(s); maximo {effective_total} partidos efectivos; '
+                 'porcentaje hasta 6 como referencia historica]')
     if fixtures and fixtures[0].get('estimated') and fixtures[0].get('started'):
         line += ' [Hora estimada pasada: falta resultado, no se avanza el paso]'
     elif fixtures and fixtures[0].get('started'):
         line += ' [Iniciado: pendiente de resultado; número provisional]'
-    if fixtures and len(fixtures) < remaining:
-        line += f' [Faltan {remaining-len(fixtures)} horarios por publicar]'
+    if fixtures and len(fixtures) < schedule_remaining:
+        line += f' [Faltan {schedule_remaining-len(fixtures)} horarios por publicar hasta partido {effective_total}]'
     return fixtures[0]['timestamp'] if fixtures else '9999', line
