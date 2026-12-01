@@ -1810,7 +1810,7 @@ def render_draw_candidates(data):
                     identity = (league, *sorted((name_key(a), name_key(b))))
                     selected.setdefault(identity, (horizon, order, line, sample, league, a, b))
     sections = []
-    for horizon in (4, 5, 6):
+    for horizon in (6,):
         lines = []
         for _, _, line, sample, league, a, b in sorted(
                 (r for r in selected.values() if r[0] == horizon), key=lambda r: (r[1], r[4:])):
@@ -1826,8 +1826,8 @@ def render_draw_candidates(data):
     return ('<section class="dashboard-section" id="draw-candidates"><h2>Candidatos al primer empate</h2>'
             '<p class="section-subtitle">Mas del 80% de las series completas de 6 tuvieron empate y '
             'mas del 80% de los casos comparables sin empate hasta ahora consiguieron uno antes de '
-            'terminar el plazo indicado (incluido). Se usa el primer plazo disponible: 4, despues 5 y '
-            'finalmente 6, sin duplicar parejas. Sin empate en SEC y con partidos efectivos pendientes. '
+            'terminar el sexto partido (incluido). Todos los candidatos se agrupan en un unico plazo '
+            'de 6 partidos, sin duplicar parejas. Sin empate en SEC y con partidos efectivos pendientes. '
             'Cada porcentaje muestra su propia muestra n; las muestras menores de 10 aparecen en naranja. '
             '[n] es el siguiente partido. Horas de Madrid; los resultados pendientes no avanzan el paso. '
             'Sin calendario solo se admite Eadriatic cuando no esta disponible el calendario oficial reciente. '

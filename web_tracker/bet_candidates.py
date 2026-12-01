@@ -103,14 +103,14 @@ def remaining_first_win_text(rival):
 
 
 def draw_candidate(rival, league):
-    """Earliest available 4/5/6 deadline with >80% conditional first-draw history."""
+    """Six-match deadline with >80% conditional first-draw history."""
     sequence = rival.get('current_pair_sequence', rival.get('sequence', ''))
     stats = rival.get('pair_stats', {})
     total, draws = stats.get('complete_series', 0), stats.get('draw_series', 0)
     if 'E' in sequence or not total or not 0 <= draws <= total or draws * 100 <= total * 80:
         return None
     effective_total = max(0, 6 - rival.get('pair_cancelled', 0))
-    for horizon in (4, 5, 6):
+    for horizon in (6,):
         if not len(sequence) < horizon <= effective_total:
             continue
         row = next((r for r in stats.get('draw_horizons', [])

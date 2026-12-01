@@ -15,15 +15,15 @@ class DrawCandidateTests(unittest.TestCase):
                            for h in (4, 5, 6)])
         return rival
 
-    def test_selects_first_qualifying_deadline_and_own_sample(self):
+    def test_uses_sixth_deadline_even_when_earlier_deadlines_qualify(self):
         rival = self.rival()
-        for expected in (4, 5, 6):
-            result = draw_candidate(rival, 'GT')
-            self.assertEqual(result[0], expected)
-            self.assertIn(f'E del 3 al {expected}', result[2])
-            self.assertIn('90.00% (n=9)', result[2])
-            self.assertIn('Muestra pequena', result[2])
-            rival['pair_stats']['draw_horizons'][expected - 4]['draw_pct'] = 80
+        rival['pair_stats']['draw_horizons'][-1].update(draw_pct=95, sample=12)
+        result = draw_candidate(rival, 'GT')
+        self.assertEqual(result[0], 6)
+        self.assertIn('E del 3 al 6', result[2])
+        self.assertIn('95.00% (n=12)', result[2])
+        self.assertEqual(result[2].count(' --- '), 3)
+        rival['pair_stats']['draw_horizons'][-1]['draw_pct'] = 80
         self.assertIsNone(draw_candidate(rival, 'GT'))
 
     def test_no_draw_yet_known_sample_and_available_deadline_required(self):
@@ -65,7 +65,10 @@ class DrawCandidateTests(unittest.TestCase):
         html = render_draw_candidates(data)
         self.assertEqual(html.count('GT David - Fox'), 1)
         self.assertIn('data-first-match="true"', html)
-        self.assertEqual(html.count('class="hide-first-match"'), 3)
+        self.assertEqual(html.count('class="hide-first-match"'), 1)
+        self.assertIn('data-horizon="6"', html)
+        self.assertNotIn('data-horizon="4"', html)
+        self.assertNotIn('data-horizon="5"', html)
         self.assertIn('#draw-candidates .candidate-horizon', html)
         self.assertIn('draw-small-sample', html)
         data['h2h_exclusions'] = [('GT', 'fox', 'david')]
