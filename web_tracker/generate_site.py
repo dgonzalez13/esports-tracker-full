@@ -305,7 +305,6 @@ def render_page(data, current_streaks, current_streaks_v2=None, schedule=None):
     {render_upcoming_matches(schedule or {}, estimated_pairs=data.get('eadriatic_possible_pairs', []))}
     {render_eadriatic_possible_pairs(data)}
     {render_recent_group_h2h_dashboard(data)}
-    {render_daily_pair_watch(data, current_streaks_v2)}
     {render_draw_series_pairs(data)}
     {render_bet_candidates(data)}
     {render_draw_candidates(data)}

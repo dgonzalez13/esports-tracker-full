@@ -165,4 +165,4 @@ class DailyPairWatchTests(unittest.TestCase):
         self.assertEqual(row['current_pair_sequence'], '')
         self.assertEqual(row['daily_pair_sequence'], '')
         self.assertEqual(data['daily_pair_watch_date'], '2026-11-24')
-        self.assertEqual(render_page(data, {}).count('id="daily-pair-watch"'), 1)
+        self.assertNotIn('id="daily-pair-watch"', render_page(data, {}))
