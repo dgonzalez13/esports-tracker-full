@@ -1720,7 +1720,7 @@ def candidate_form_warning(data, league, player, rival):
 
 def render_bet_candidates(data):
     excluded = {tuple(item) for item in data.get('h2h_exclusions', [])}
-    lists = {4: {}, 5: {}, 6: {}}
+    candidates = {}
     for league, payload in data.get('leagues', {}).items():
         for group in candidate_groups(data, league, payload):
             for player in group.get('recent_h2h', {}).get('players', []):
@@ -1729,44 +1729,37 @@ def render_bet_candidates(data):
                     identity = (league, name_key(a), name_key(b))
                     if identity in excluded or not new_table_pair_allowed(data, league, a, b):
                         continue
-                    for horizon in (4, 5, 6):
-                        if horizon in (4, 5) and not recent_h2h_row_class(rival, data.get('h2h_min_gap', -10), inclusive=True):
-                            continue
-                        result = candidate(rival, horizon, league=league)
-                        if result:
-                            order, line = result
-                            first_match = line.startswith('[1] ')
-                            line = text(f'{league} {a} - {b} {line}')
-                            if horizon == 6:
-                                level, warnings = six_rating(rival) or (None, [])
-                                warning = (' <span class="candidate-warning">⚠ '
-                                           + text(' · '.join(warnings)) + '</span>') if warnings else ''
-                                if level is not None:
-                                    label = 'Excepci\u00f3n por mejora en \u00faltimos 20' if level == 4 else f'Nivel {level}'
-                                    line = f'<span class="candidate-level-{level}">{label} · {warning} {line}</span>'
-                            warning = candidate_form_warning(data, league, a, b)
-                            line = f'<span class="candidate-entry" data-first-match="{str(first_match).lower()}">{warning}{line}</span>'
-                            lists[horizon][identity] = (order, line)
-    seen = set()
-    for horizon in (4, 5, 6):
-        lists[horizon] = {identity: value for identity, value in lists[horizon].items() if identity not in seen}
-        seen.update(lists[horizon])
-    sections = []
-    for horizon in (4, 5, 6):
-        lines = [line for _, line in sorted(lists[horizon].values())]
-        stakes = {4: '10, 20, 40, 80', 5: '5, 10, 20, 40, 80', 6: '3, 6, 12, 24, 48, 96'}[horizon]
-        sections.append(f'<div class="candidate-horizon" data-horizon="{horizon}"><h3>Candidatos a {horizon} partidos · {stakes}</h3>'
-                        + '<label><input type="checkbox" class="hide-first-match"> Ocultar candidatos con [1]</label>'
-                        + ('<pre class="candidate-list">' + ''.join(lines) + '</pre>'
-                           if lines else '<p>No hay candidatos que cumplan los requisitos.</p>')
-                        + '<p class="candidate-filter-empty" hidden>No hay candidatos visibles con este filtro.</p></div>')
+                    short_allowed = recent_h2h_row_class(rival, data.get('h2h_min_gap', -10), inclusive=True)
+                    result = candidate(rival, 6, league=league, include_short_horizons=bool(short_allowed))
+                    if result:
+                        order, line = result
+                        first_match = line.startswith('[1] ')
+                        line = text(f'{league} {a} - {b} {line}')
+                        level, warnings = six_rating(rival) or (None, [])
+                        warning = (' <span class="candidate-warning">⚠ '
+                                   + text(' · '.join(warnings)) + '</span>') if warnings else ''
+                        if level is not None:
+                            label = 'Excepción por mejora en últimos 20' if level == 4 else f'Nivel {level}'
+                            line = f'<span class="candidate-level-{level}">{label} · {warning} {line}</span>'
+                        warning = candidate_form_warning(data, league, a, b)
+                        line = f'<span class="candidate-entry" data-first-match="{str(first_match).lower()}">{warning}{line}</span>'
+                        candidates[identity] = (order, line)
+    lines = [line for _, line in sorted(candidates.values())]
+    section = ('<div class="candidate-horizon" data-horizon="6">'
+               '<h3>Candidatos a 6 partidos · 3, 6, 12, 24, 48, 96</h3>'
+               '<label><input type="checkbox" class="hide-first-match"> Ocultar candidatos con [1]</label>'
+               + ('<pre class="candidate-list">' + ''.join(lines) + '</pre>'
+                  if lines else '<p>No hay candidatos que cumplan los requisitos.</p>')
+               + '<p class="candidate-filter-empty" hidden>No hay candidatos visibles con este filtro.</p></div>')
     return ('<section class="dashboard-section" id="bet-candidates">'
             '<h2>Posibles candidatos</h2>'
-            '<p class="section-subtitle">4 y 5 partidos: media de V% y V%20 ≥40%, ambos ≥35%. '
-            'Se requiere V%20 disponible. 4 partidos: V≤4 ≥90%. 5 partidos: no cumple V≤4 ≥90% '
-            '(inferior, sin muestra o plazo agotado), pero V≤5 ≥90%. Las listas de cuatro y cinco no se duplican. n y % corresponden al plazo seleccionado. Los candidatos de 4 o 5 con n &lt;10 pasan a 6 partidos solo si tienen al menos 8 series completas de 6; en caso contrario se omiten. '
-            '6 partidos (criterio habitual, salvo los trasladados por n &lt;10): V% A &gt;30%, Dif. ≥−10 pp o, como excepcion, Dif.20 &gt;0 con 20 enfrentamientos recientes completos, '
-            'al menos 8 series de 6 y como máximo 5% sin V (también para los trasladados desde 4 o 5). La excepcion por mejora reciente se muestra en morado con Dif. historica y Dif.20; para el criterio habitual no se exige Dif.20. '
+            '<p class="section-subtitle">Plazo único de hasta 6 partidos para la primera victoria. '
+            'Se incluyen los candidatos que cumplen los criterios de 6 y los que cumplen los de 4 o 5 '
+            'en algún paso de la serie sin victoria. Para estos últimos se exige V% y V%20 ≥35%, '
+            'media ≥40%, probabilidad ≥90% y muestra n ≥10 en el primer plazo que cumple. '
+            'Con n &lt;10 se mantiene el criterio de al menos 8 series completas de 6 y como máximo 5% sin victoria. '
+            'El criterio habitual de 6 exige tambi?n V% &gt;30% y Dif. ≥−10 pp, con excepción por Dif.20 &gt;0 '
+            'en 20 enfrentamientos recientes completos. '
             'Nivel 1 (verde): Dif. &gt;0; nivel 2 (amarillo): −5 ≤ Dif. ≤0; '
             'nivel 3 (naranja): −10 ≤ Dif. &lt;−5. Advertencias: 8–9 series o 5% sin V. Cada línea de 6 termina con n y el porcentaje de series sin victoria. '
             'Proximo partido: porcentaje historico de ganar solo el siguiente encuentro. '
@@ -1780,12 +1773,11 @@ def render_bet_candidates(data):
             '[n] indica el siguiente partido y el importe corresponde a ese paso de la progresión. '
             'Horarios de Madrid. En Eadriatic, solo si no hay calendario oficial reciente disponible, se incluyen candidatos sin calendario para revisar manualmente horarios y resultados; los pasos e importes se basan en los resultados registrados y pueden estar desactualizados. En GT se omiten parejas sin horario. Un partido iniciado sin resultado '
             'se conserva con advertencia y número provisional hasta confirmar su resultado; '
-            'los horarios que faltan se indican. Cada pareja aparece una sola vez, '
-            'con prioridad de cuatro partidos, después cinco y finalmente seis.</p>'
+            'los horarios que faltan se indican. Cada pareja aparece una sola vez.</p>'
             + '<style>#bet-candidates .candidate-form-warning {white-space:normal;} #bet-candidates .candidate-form-severe {color:#991b1b;background:#fee2e2;} #bet-candidates .candidate-form-caution {color:#9a3412;background:#ffedd5;} #bet-candidates .candidate-list > .candidate-entry {display:block;} '
             '#bet-candidates .candidate-list > .candidate-entry[hidden], '
             '#bet-candidates .candidate-filter-empty[hidden] {display:none;}</style>'
-            + ''.join(sections) + '</section><script>'
+            + section + '</section><script>'
             + (BASE / 'web_tracker' / 'candidate_start_filter.js').read_text(encoding='utf-8')
             + '</script>')
 

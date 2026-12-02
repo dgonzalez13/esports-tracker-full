@@ -181,16 +181,21 @@ class CandidateTests(unittest.TestCase):
             self.assertEqual(candidate(rival, 4) is not None, expected == 4)
             self.assertEqual(candidate(rival, 5) is not None, expected == 5)
 
-    def test_five_rendered_without_duplicate_in_four(self):
+    def test_short_candidates_use_one_six_match_progression(self):
         data, rival = UnderdogMatchupTests().data()
         rival.update(self.rival())
-        for row in rival['pair_stats']['pair_horizons']:
-            if row['horizon'] == 4:
-                row['win_pct'] = 80
-        html = render_bet_candidates(data)
-        self.assertIn('Candidatos a 5 partidos', html)
-        self.assertEqual(html.count('GT David - Fox'), 1)  # Only five, ahead of six.
-        self.assertNotIn('*<span class="candidate-level', html)
+        rival['pair_stats']['complete_series'] = 0
+        for short in (4, 5):
+            for row in rival['pair_stats']['pair_horizons']:
+                row['win_pct'] = 80 if row['horizon'] < short else 95
+            for played in (0, 5):
+                rival['current_pair_sequence'] = 'D' * played
+                html = render_bet_candidates(data)
+                self.assertIn('Candidatos a 6 partidos', html)
+                self.assertEqual(html.count('class="candidate-horizon"'), 1)
+                self.assertEqual(html.count('GT David - Fox'), 1)
+                self.assertIn(f'GT David - Fox [{played + 1}] {3 * 2**played} ', html)
+                self.assertIn('Sin V en series completas de 6: sin muestra', html)
 
     def test_small_samples_move_directly_to_six(self):
         for horizon in (4, 5):
@@ -209,13 +214,10 @@ class CandidateTests(unittest.TestCase):
                 self.assertEqual(candidate(rival, 6) is not None, True)
                 html = render_bet_candidates(data)
                 self.assertEqual(html.count('GT David - Fox'), 1)
-                section = html.split(f'Candidatos a {6 if sample < 10 else horizon} partidos')[1].split('<h3>')[0]
+                section = html.split('Candidatos a 6 partidos')[1]
                 self.assertIn('GT David - Fox', section)
                 self.assertNotIn('Nivel None', html)
-                if sample >= 10:
-                    self.assertIn('95.00% (n=10)', section)
-                else:
-                    self.assertTrue(candidate(rival, 6)[1].startswith('[1] 3 '))
+                self.assertIn('GT David - Fox [1] 3 ', section)
 
     def test_transferred_candidates_require_eight_complete_series(self):
         for horizon in (4, 5):
@@ -275,7 +277,7 @@ class CandidateTests(unittest.TestCase):
         rival.update(self.rival())
         data['leagues']['GT']['groups'] *= 2
         html = render_bet_candidates(data)
-        self.assertEqual(html.count('GT David - Fox'), 1)  # Only four, ahead of six.
+        self.assertEqual(html.count('GT David - Fox'), 1)
         data['h2h_exclusions'] = [('GT', 'david', 'fox')]
         self.assertNotIn('GT David - Fox', render_bet_candidates(data))
 

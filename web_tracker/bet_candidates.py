@@ -42,7 +42,7 @@ def six_rating(rival):
     return level, warnings
 
 
-def first_victory_horizon(rival):
+def first_victory_horizon(rival, played=None):
     total = rival.get('historical_played', 0)
     recent = rival.get('last20', {})
     if not total or recent.get('available') != 20 or recent.get('win_pct') is None:
@@ -51,7 +51,8 @@ def first_victory_horizon(rival):
     pct20 = recent['win_pct']
     if pct < 35 or pct20 < 35 or (pct+pct20)/2 < 40:
         return None
-    played = len(rival.get('current_pair_sequence', rival.get('sequence', '')))
+    if played is None:
+        played = len(rival.get('current_pair_sequence', rival.get('sequence', '')))
     rows = rival.get('pair_stats', {}).get('pair_horizons', [])
     def probability(horizon):
         row = next((r for r in rows if r['initial_without_win'] == played and r['horizon'] == horizon), None)
@@ -63,8 +64,9 @@ def first_victory_horizon(rival):
     return 5 if five is not None and five >= 90 else None
 
 
-def first_victory_sample(rival, horizon):
-    played = len(rival.get('current_pair_sequence', rival.get('sequence', '')))
+def first_victory_sample(rival, horizon, played=None):
+    if played is None:
+        played = len(rival.get('current_pair_sequence', rival.get('sequence', '')))
     return next((row for row in rival.get('pair_stats', {}).get('pair_horizons', [])
                  if row['initial_without_win'] == played and row['horizon'] == horizon), {})
 
@@ -140,21 +142,26 @@ def draw_candidate(rival, league):
     return None
 
 
-def candidate(rival, horizon, league=None):
+def candidate(rival, horizon, league=None, *, include_short_horizons=False):
     sequence = rival.get('current_pair_sequence', rival.get('sequence', ''))
     effective_total = max(0, 6 - rival.get('pair_cancelled', 0))
     target = min(horizon, effective_total)
+    if 'V' in sequence or len(sequence) >= target:
+        return None
     original_horizon = first_victory_horizon(rival)
     small_sample = (original_horizon is not None
                     and first_victory_sample(rival, original_horizon).get('sample', 0) < 10)
     if horizon == 6:
-        if not six_sample_allowed(rival):
-            return None
-        if not small_sample and six_rating(rival) is None:
+        short_qualified = False
+        if include_short_horizons:
+            for played in range(len(sequence), -1, -1):
+                short = first_victory_horizon(rival, played)
+                if short and first_victory_sample(rival, short, played).get('sample', 0) >= 10:
+                    short_qualified = True
+                    break
+        if not (short_qualified or six_rating(rival) or (small_sample and six_sample_allowed(rival))):
             return None
     elif horizon in (4, 5) and (original_horizon != horizon or small_sample):
-        return None
-    if 'V' in sequence or len(sequence) >= target:
         return None
     fixtures = candidate_fixtures(rival, league, target - len(sequence))
     if not fixtures and (league != "EADRIATIC" or not rival.get("calendarless_allowed", True)):
@@ -181,9 +188,13 @@ def candidate(rival, horizon, league=None):
         line += f' --- Faltan {missing} horarios por publicar'
     line += ' ' + remaining_first_win_text(rival)
     if horizon == 6:
-        stats = rival['pair_stats']
-        sample = stats['complete_series']
-        line += f' [n={sample}; Sin V={stats["zero_win_series"] * 100 / sample:.2f}%]'
+        stats = rival.get('pair_stats', {})
+        sample = stats.get('complete_series', 0)
+        failures = stats.get('zero_win_series')
+        if sample and failures is not None and 0 <= failures <= sample:
+            line += f' [n={sample}; Sin V={failures * 100 / sample:.2f}%]'
+        else:
+            line += ' [Sin V en series completas de 6: sin muestra]'
     return fixtures[0]['timestamp'] if fixtures else '9999', line
 
 
