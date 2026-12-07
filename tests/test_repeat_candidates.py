@@ -42,8 +42,8 @@ class RepeatCandidateTests(unittest.TestCase):
         self.assertEqual(stats['first_draws'], [1, 0, 1, 1, 0, 0])
         rival['pair_stats']['complete_series_positions'] = stats
         line = repeat_candidate(rival, 'GT')[2]
-        self.assertIn('tras V1 en el 2 en series completas de 6 (n=2): '
-                      '3: 50.00% | 4: 0.00% | 5: 50.00% | 6: 50.00%', line)
+        self.assertIn('Segunda V por partido tras V1 en el 2 en series completas de 6 (n=2): '
+                      '3: 50.00% | 4: 0.00% | 5: 50.00% | 6: 0.00% | Sin segunda V: 0.00%', line)
 
     def test_requires_at_least_three_and_single_initial_win(self):
         for sequence in ['VD', 'VDDDDD', 'VVD', 'DDV', 'DDD']:

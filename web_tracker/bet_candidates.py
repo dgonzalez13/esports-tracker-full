@@ -106,7 +106,7 @@ def remaining_first_win_text(rival):
 
 def position_frequencies_text(rival, outcome, first_win=None):
     stats = rival.get('pair_stats', {}).get('complete_series_positions', {})
-    label = {'first_wins': 'Primera V por partido', 'wins': 'V por partido',
+    label = {'first_wins': 'Primera V por partido', 'second_wins': 'Segunda V por partido',
              'first_draws': 'Primer E por partido'}[outcome]
     if first_win is not None:
         stats = stats.get('after_first_win', {}).get(first_win, {})
@@ -120,6 +120,8 @@ def position_frequencies_text(rival, outcome, first_win=None):
         rates += f' | Ninguna V: {stats["without_win"] / sample:.2%}'
     elif outcome == 'first_draws':
         rates += f' | Ningún E: {stats["without_draw"] / sample:.2%}'
+    elif outcome == 'second_wins':
+        rates += f' | Sin segunda V: {stats["without_second_win"] / sample:.2%}'
     return f' [{label} en series completas de 6 (n={sample}): {rates}]'
 
 
@@ -259,7 +261,7 @@ def repeat_candidate(rival, league, minimum_prior=20, initial_stake=20):
         line += f' [Solo {remaining} partidos efectivos pendientes por cancelación]'
     if len(fixtures) < remaining:
         line += f' [Faltan {remaining-len(fixtures)} horarios por publicar]'
-    return fixtures[0]['timestamp'], '*'*stars, line + position_frequencies_text(rival, 'wins', position)
+    return fixtures[0]['timestamp'], '*'*stars, line + position_frequencies_text(rival, 'second_wins', position)
 
 
 def first_win_window_candidate(rival, league, minimum_sample=10):
@@ -321,5 +323,5 @@ def first_win_window_candidate(rival, league, minimum_sample=10):
         line += ' [Iniciado: pendiente de resultado; número provisional]'
     if fixtures and len(fixtures) < schedule_remaining:
         line += f' [Faltan {schedule_remaining-len(fixtures)} horarios por publicar hasta partido {effective_total}]'
-    line += position_frequencies_text(rival, 'wins', first)
+    line += position_frequencies_text(rival, 'second_wins', first)
     return fixtures[0]['timestamp'] if fixtures else '9999', line

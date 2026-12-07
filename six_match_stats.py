@@ -81,9 +81,11 @@ def complete_series_positions(sequences):
     after_first_win = {}
     for first in range(1, 6):
         group = [seq for seq in complete if seq.find('V') == first - 1]
+        second_positions = [seq.find('V', first) for seq in group]
         after_first_win[first] = {
             'sample': len(group),
-            'wins': [sum(seq[i] == 'V' for seq in group) for i in range(first, 6)],
+            'second_wins': [second_positions.count(i) for i in range(first, 6)],
+            'without_second_win': second_positions.count(-1),
         }
     return {
         'sample': len(complete),
