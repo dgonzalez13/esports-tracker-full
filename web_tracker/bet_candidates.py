@@ -104,6 +104,20 @@ def remaining_first_win_text(rival):
     return label + f' [Hasta partido 6: {probability(row)}]'
 
 
+def position_frequencies_text(rival, outcome, first_win=None):
+    stats = rival.get('pair_stats', {}).get('complete_series_positions', {})
+    label = f'{"V" if outcome == "wins" else "E"} por partido'
+    if first_win is not None:
+        stats = stats.get('after_first_win', {}).get(first_win, {})
+        label += f' tras V1 en el {first_win}'
+    sample = stats.get('sample', 0)
+    if not sample:
+        return f' [{label} en series completas de 6: sin muestra (n=0)]'
+    rates = ' | '.join(f'{position}: {count / sample:.2%}' for position, count in
+                       enumerate(stats[outcome], start=(first_win or 0) + 1))
+    return f' [{label} en series completas de 6 (n={sample}): {rates}]'
+
+
 def draw_candidate(rival, league):
     """Six-match deadline with >80% conditional first-draw history."""
     sequence = rival.get('current_pair_sequence', rival.get('sequence', ''))
@@ -138,6 +152,7 @@ def draw_candidate(rival, league):
             line += ' [Muestra pequena]'
         line += (f' [E del {len(sequence) + 1} al {horizon} | sin E en los {len(sequence)} previos: '
                  f'{row["draw_pct"]:.2f}% (n={row["sample"]})]')
+        line += position_frequencies_text(rival, 'draws')
         return horizon, fixtures[0]['timestamp'] if fixtures else '9999', line, row['sample']
     return None
 
@@ -152,6 +167,11 @@ def candidate(rival, horizon, league=None, *, include_short_horizons=False):
     small_sample = (original_horizon is not None
                     and first_victory_sample(rival, original_horizon).get('sample', 0) < 10)
     if horizon == 6:
+        stats = rival.get('pair_stats', {})
+        sample = stats.get('complete_series', 0)
+        failures = stats.get('zero_win_series')
+        if sample and failures is not None and failures * 100 > 5 * sample:
+            return None
         short_qualified = False
         if include_short_horizons:
             for played in range(len(sequence), -1, -1):
@@ -188,9 +208,7 @@ def candidate(rival, horizon, league=None, *, include_short_horizons=False):
         line += f' --- Faltan {missing} horarios por publicar'
     line += ' ' + remaining_first_win_text(rival)
     if horizon == 6:
-        stats = rival.get('pair_stats', {})
-        sample = stats.get('complete_series', 0)
-        failures = stats.get('zero_win_series')
+        line += position_frequencies_text(rival, 'wins')
         if sample and failures is not None and 0 <= failures <= sample:
             line += f' [n={sample}; Sin V={failures * 100 / sample:.2f}%]'
         else:
@@ -235,7 +253,7 @@ def repeat_candidate(rival, league, minimum_prior=20, initial_stake=20):
         line += f' [Solo {remaining} partidos efectivos pendientes por cancelación]'
     if len(fixtures) < remaining:
         line += f' [Faltan {remaining-len(fixtures)} horarios por publicar]'
-    return fixtures[0]['timestamp'], '*'*stars, line
+    return fixtures[0]['timestamp'], '*'*stars, line + position_frequencies_text(rival, 'wins', position)
 
 
 def first_win_window_candidate(rival, league, minimum_sample=10):
@@ -297,4 +315,5 @@ def first_win_window_candidate(rival, league, minimum_sample=10):
         line += ' [Iniciado: pendiente de resultado; número provisional]'
     if fixtures and len(fixtures) < schedule_remaining:
         line += f' [Faltan {schedule_remaining-len(fixtures)} horarios por publicar hasta partido {effective_total}]'
+    line += position_frequencies_text(rival, 'wins', first)
     return fixtures[0]['timestamp'] if fixtures else '9999', line

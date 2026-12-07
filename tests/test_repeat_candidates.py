@@ -1,5 +1,6 @@
 import unittest
 
+from six_match_stats import complete_series_positions
 from web_tracker.bet_candidates import repeat_candidate
 from web_tracker.generate_site import render_repeat_candidates
 
@@ -27,7 +28,21 @@ class RepeatCandidateTests(unittest.TestCase):
 
     def test_number_stake_and_hours(self):
         result = repeat_candidate(self.rival(), 'GT')
-        self.assertEqual(result[2], '[4] 20 11:00 --- 12:00 --- 13:00')
+        self.assertTrue(result[2].startswith('[4] 20 11:00 --- 12:00 --- 13:00 '))
+        self.assertIn('sin muestra (n=0)', result[2])
+
+    def test_positions_after_the_same_first_win_use_complete_ordered_series(self):
+        rival = self.rival()
+        rival['sequence'] = 'DVD'
+        rival['pair_stats']['pair_repeat_rows'][0]['win_position'] = 2
+        stats = complete_series_positions(['DVVEED', 'EVDDVV', 'VVEEEE', 'DVVVV', 'DVVVVVV'])
+        self.assertEqual(stats['sample'], 3)
+        self.assertEqual(stats['wins'], [1, 3, 1, 0, 1, 1])
+        self.assertEqual(stats['draws'], [1, 0, 1, 2, 2, 1])
+        rival['pair_stats']['complete_series_positions'] = stats
+        line = repeat_candidate(rival, 'GT')[2]
+        self.assertIn('tras V1 en el 2 en series completas de 6 (n=2): '
+                      '3: 50.00% | 4: 0.00% | 5: 50.00% | 6: 50.00%', line)
 
     def test_requires_at_least_three_and_single_initial_win(self):
         for sequence in ['VD', 'VDDDDD', 'VVD', 'DDV', 'DDD']:

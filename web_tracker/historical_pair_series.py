@@ -7,7 +7,10 @@ from zoneinfo import ZoneInfo
 from group_analysis import parse_vs_rivals
 from match_history import name_key
 from current_streaks_v2 import split_player_sessions, _record_time
-from six_match_stats import horizon_observed, failure_series_metrics, pair_repeat_statistics, first_win_followups, first_win_next_statistics
+from six_match_stats import (
+    complete_series_positions, failure_series_metrics, first_win_followups,
+    first_win_next_statistics, horizon_observed, pair_repeat_statistics,
+)
 
 
 def load_daily_pair_sequences(base, reference):
@@ -125,6 +128,7 @@ def enrich_pair_stats(stats, player_records, reference, pair, daily):
     events.sort(key=lambda item: item[0])
     intervals = failure_series_metrics(failed for _, failed in events)
     return {**stats, 'pair_horizons': horizons, 'complete_series': len(complete) + len(aggregate_complete),
+            'complete_series_positions': complete_series_positions(complete),
             'next_win_rows': first_win_next_statistics((pair[0], seq) for _, seq in observations),
             'draw_series': sum('E' in seq for seq in complete) + aggregate_draws,
             'draw_horizons': draw_horizons,

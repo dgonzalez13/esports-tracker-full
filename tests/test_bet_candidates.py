@@ -251,15 +251,17 @@ class CandidateTests(unittest.TestCase):
             data, rival = UnderdogMatchupTests().data()
             rival.update(self.rival())
             rival['pair_stats'].update(complete_series=sample, zero_win_series=failures)
-            for row in rival['pair_stats']['pair_horizons']:
-                row['sample'] = 9
-            result = candidate(rival, 6)
-            self.assertEqual(result is not None, accepted)
-            self.assertEqual('GT David - Fox' in render_bet_candidates(data), accepted)
-            if accepted:
-                suffix = f'[n={sample}; Sin V={failures * 100 / sample:.2f}%]'
-                self.assertTrue(result[1].endswith(suffix))
-                self.assertIn(suffix + '</span>', render_bet_candidates(data))
+            for short_sample in (9, 10):
+                for row in rival['pair_stats']['pair_horizons']:
+                    row['sample'] = short_sample
+                result = candidate(rival, 6, include_short_horizons=True)
+                self.assertEqual(result is not None, accepted)
+                html = render_bet_candidates(data)
+                self.assertEqual('GT David - Fox' in html, accepted)
+                if accepted:
+                    suffix = f'[n={sample}; Sin V={failures * 100 / sample:.2f}%]'
+                    self.assertTrue(result[1].endswith(suffix))
+                    self.assertIn(suffix + '</span>', html)
 
     def test_six_color_label_and_warning_rendered(self):
         data, rival = UnderdogMatchupTests().data()

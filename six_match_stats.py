@@ -76,6 +76,23 @@ def first_win_next_statistics(sequences):
             for (league, k), (sample, wins) in sorted(counts.items())]
 
 
+def complete_series_positions(sequences):
+    complete = [seq for seq in sequences if len(seq) == 6 and set(seq) <= {'V', 'E', 'D'}]
+    after_first_win = {}
+    for first in range(1, 6):
+        group = [seq for seq in complete if seq.find('V') == first - 1]
+        after_first_win[first] = {
+            'sample': len(group),
+            'wins': [sum(seq[i] == 'V' for seq in group) for i in range(first, 6)],
+        }
+    return {
+        'sample': len(complete),
+        'wins': [sum(seq[i] == 'V' for seq in complete) for i in range(6)],
+        'draws': [sum(seq[i] == 'E' for seq in complete) for i in range(6)],
+        'after_first_win': after_first_win,
+    }
+
+
 def first_win_followups(sequences):
     """Follow-ups by first-win position, bounded by the sixth encounter."""
     counts = defaultdict(lambda: [0, 0])
@@ -257,6 +274,7 @@ def calculate_six_match_stats(records, reference_time, minimum_prior=20, pair=No
     return {**intervals, "pair_repeat_rows": pair_repeat_statistics(repeat_sequences),
             "next_win_rows": first_win_next_statistics(repeat_sequences),
             "first_win_followups": first_win_followups(followup_sequences),
+            "complete_series_positions": complete_series_positions(seq for _, seq in followup_sequences),
             "minimum_prior": minimum_prior, "complete_series": complete,
             "zero_win_series": zero_win_series,
             "draw_series": draw_series,
