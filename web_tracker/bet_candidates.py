@@ -158,6 +158,7 @@ def draw_candidate(rival, league):
         line += (f' [E del {len(sequence) + 1} al {horizon} | sin E en los {len(sequence)} previos: '
                  f'{row["draw_pct"]:.2f}% (n={row["sample"]})]')
         line += position_frequencies_text(rival, 'first_draws')
+        line += f' [Al menos un E en 6: {draws / total:.2%} (n={total})]'
         return horizon, fixtures[0]['timestamp'] if fixtures else '9999', line, row['sample']
     return None
 

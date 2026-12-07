@@ -32,6 +32,7 @@ class DrawCandidateTests(unittest.TestCase):
         self.assertEqual(result[0], 6)
         self.assertIn('E del 3 al 6', result[2])
         self.assertIn('95.00% (n=12)', result[2])
+        self.assertIn('Al menos un E en 6: 90.00% (n=10)', result[2])
         self.assertEqual(result[2].count(' --- '), 3)
         rival['pair_stats']['draw_horizons'][-1]['draw_pct'] = 80
         self.assertIsNone(draw_candidate(rival, 'GT'))
