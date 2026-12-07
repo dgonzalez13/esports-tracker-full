@@ -6,9 +6,19 @@ from web_tracker.generate_site import render_bet_candidates
 from tests.test_underdog_matchups import UnderdogMatchupTests
 from tests.test_six_match_stats import SixMatchTests
 from six_match_stats import calculate_six_match_stats
+from six_match_stats import complete_series_positions
 
 
 class CandidateTests(unittest.TestCase):
+    def test_first_win_positions_count_each_complete_series_once(self):
+        rival = self.rival()
+        rival['pair_stats']['complete_series_positions'] = complete_series_positions(
+            ['VVVVVV', 'EVDDDV', 'DDDDDV', 'EDEDED', 'DDDV'])
+        line = candidate(rival, 6)[1]
+        self.assertIn('Primera V por partido en series completas de 6 (n=4): '
+                      '1: 25.00% | 2: 25.00% | 3: 0.00% | 4: 0.00% | 5: 0.00% | '
+                      '6: 25.00% | Ninguna V: 25.00%', line)
+
     def test_remaining_win_uses_current_prefix_and_separate_sample(self):
         rival = self.rival()
         rival['current_pair_sequence'] = 'DED'

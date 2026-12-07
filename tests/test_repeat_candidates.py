@@ -37,7 +37,8 @@ class RepeatCandidateTests(unittest.TestCase):
         rival['pair_stats']['pair_repeat_rows'][0]['win_position'] = 2
         stats = complete_series_positions(['DVVEED', 'EVDDVV', 'VVEEEE', 'DVVVV', 'DVVVVVV'])
         self.assertEqual(stats['sample'], 3)
-        self.assertEqual(stats['wins'], [1, 3, 1, 0, 1, 1])
+        self.assertEqual(stats['first_wins'], [1, 2, 0, 0, 0, 0])
+        self.assertEqual(stats['without_win'], 0)
         self.assertEqual(stats['draws'], [1, 0, 1, 2, 2, 1])
         rival['pair_stats']['complete_series_positions'] = stats
         line = repeat_candidate(rival, 'GT')[2]

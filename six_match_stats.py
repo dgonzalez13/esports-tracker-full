@@ -87,7 +87,8 @@ def complete_series_positions(sequences):
         }
     return {
         'sample': len(complete),
-        'wins': [sum(seq[i] == 'V' for seq in complete) for i in range(6)],
+        'first_wins': [sum(seq.find('V') == i for seq in complete) for i in range(6)],
+        'without_win': sum('V' not in seq for seq in complete),
         'draws': [sum(seq[i] == 'E' for seq in complete) for i in range(6)],
         'after_first_win': after_first_win,
     }

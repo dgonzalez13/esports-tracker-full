@@ -106,7 +106,8 @@ def remaining_first_win_text(rival):
 
 def position_frequencies_text(rival, outcome, first_win=None):
     stats = rival.get('pair_stats', {}).get('complete_series_positions', {})
-    label = f'{"V" if outcome == "wins" else "E"} por partido'
+    label = {'first_wins': 'Primera V por partido', 'wins': 'V por partido',
+             'draws': 'E por partido'}[outcome]
     if first_win is not None:
         stats = stats.get('after_first_win', {}).get(first_win, {})
         label += f' tras V1 en el {first_win}'
@@ -115,6 +116,8 @@ def position_frequencies_text(rival, outcome, first_win=None):
         return f' [{label} en series completas de 6: sin muestra (n=0)]'
     rates = ' | '.join(f'{position}: {count / sample:.2%}' for position, count in
                        enumerate(stats[outcome], start=(first_win or 0) + 1))
+    if outcome == 'first_wins':
+        rates += f' | Ninguna V: {stats["without_win"] / sample:.2%}'
     return f' [{label} en series completas de 6 (n={sample}): {rates}]'
 
 
@@ -208,7 +211,7 @@ def candidate(rival, horizon, league=None, *, include_short_horizons=False):
         line += f' --- Faltan {missing} horarios por publicar'
     line += ' ' + remaining_first_win_text(rival)
     if horizon == 6:
-        line += position_frequencies_text(rival, 'wins')
+        line += position_frequencies_text(rival, 'first_wins')
         if sample and failures is not None and 0 <= failures <= sample:
             line += f' [n={sample}; Sin V={failures * 100 / sample:.2f}%]'
         else:
