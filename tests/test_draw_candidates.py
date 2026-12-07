@@ -1,5 +1,6 @@
 import unittest
 
+from six_match_stats import complete_series_positions
 from web_tracker.bet_candidates import draw_candidate
 from web_tracker.generate_site import render_draw_candidates
 from tests.test_bet_candidates import CandidateTests
@@ -7,6 +8,15 @@ from tests.test_underdog_matchups import UnderdogMatchupTests
 
 
 class DrawCandidateTests(unittest.TestCase):
+    def test_positions_count_only_the_first_draw(self):
+        rival = self.rival()
+        rival['pair_stats']['complete_series_positions'] = complete_series_positions(
+            ['EVEEEE', 'DDDEEE', 'DDDDDE', 'VDVDVD'])
+        line = draw_candidate(rival, 'GT')[2]
+        self.assertIn('Primer E por partido en series completas de 6 (n=4): '
+                      '1: 25.00% | 2: 0.00% | 3: 0.00% | 4: 25.00% | '
+                      '5: 0.00% | 6: 25.00% | Ningún E: 25.00%', line)
+
     def rival(self, played=2):
         rival = CandidateTests().rival()
         rival['current_pair_sequence'] = 'V' * played

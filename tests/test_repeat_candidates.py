@@ -39,7 +39,7 @@ class RepeatCandidateTests(unittest.TestCase):
         self.assertEqual(stats['sample'], 3)
         self.assertEqual(stats['first_wins'], [1, 2, 0, 0, 0, 0])
         self.assertEqual(stats['without_win'], 0)
-        self.assertEqual(stats['draws'], [1, 0, 1, 2, 2, 1])
+        self.assertEqual(stats['first_draws'], [1, 0, 1, 1, 0, 0])
         rival['pair_stats']['complete_series_positions'] = stats
         line = repeat_candidate(rival, 'GT')[2]
         self.assertIn('tras V1 en el 2 en series completas de 6 (n=2): '

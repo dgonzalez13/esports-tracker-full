@@ -107,7 +107,7 @@ def remaining_first_win_text(rival):
 def position_frequencies_text(rival, outcome, first_win=None):
     stats = rival.get('pair_stats', {}).get('complete_series_positions', {})
     label = {'first_wins': 'Primera V por partido', 'wins': 'V por partido',
-             'draws': 'E por partido'}[outcome]
+             'first_draws': 'Primer E por partido'}[outcome]
     if first_win is not None:
         stats = stats.get('after_first_win', {}).get(first_win, {})
         label += f' tras V1 en el {first_win}'
@@ -118,6 +118,8 @@ def position_frequencies_text(rival, outcome, first_win=None):
                        enumerate(stats[outcome], start=(first_win or 0) + 1))
     if outcome == 'first_wins':
         rates += f' | Ninguna V: {stats["without_win"] / sample:.2%}'
+    elif outcome == 'first_draws':
+        rates += f' | Ningún E: {stats["without_draw"] / sample:.2%}'
     return f' [{label} en series completas de 6 (n={sample}): {rates}]'
 
 
@@ -155,7 +157,7 @@ def draw_candidate(rival, league):
             line += ' [Muestra pequena]'
         line += (f' [E del {len(sequence) + 1} al {horizon} | sin E en los {len(sequence)} previos: '
                  f'{row["draw_pct"]:.2f}% (n={row["sample"]})]')
-        line += position_frequencies_text(rival, 'draws')
+        line += position_frequencies_text(rival, 'first_draws')
         return horizon, fixtures[0]['timestamp'] if fixtures else '9999', line, row['sample']
     return None
 
