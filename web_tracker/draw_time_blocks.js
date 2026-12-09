@@ -9,7 +9,7 @@
     let days;
 
     function rate(draws, played, minimum = 1) {
-        return played < minimum ? `— (n=${played})` : `${percent.format(100 * draws / played)} % (n=${played})`;
+        return played < minimum ? '—' : `${percent.format(100 * draws / played)} %`;
     }
 
     function render() {
@@ -27,9 +27,7 @@
             heading.className = 'draw-block-heading';
             const cell = heading.appendChild(document.createElement('th'));
             cell.colSpan = 6;
-            const count = block.matches.length;
-            const draws = block.matches.filter(match => match.draw).length;
-            cell.textContent = `${block.slot || 'Fuera de franja'} · ${count} ${count === 1 ? 'partido' : 'partidos'} · ${draws} ${draws === 1 ? 'empate' : 'empates'}`;
+            cell.textContent = block.slot || 'Fuera de franja';
             for (const match of block.matches) {
                 const row = rows.appendChild(document.createElement('tr'));
                 if (match.draw) row.className = 'draw-block-draw';

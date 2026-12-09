@@ -77,7 +77,7 @@ def render_draw_time_blocks(days):
         '<p class="section-subtitle">Partidos finalizados entre jugadores del mismo grupo configurado. '
         'Horas de Madrid. Cada franja reúne los inicios del cuarto de hora y hasta cinco minutos después. '
         'Los porcentajes se calculan con los enfrentamientos anteriores de la misma pareja, '
-        'en todo el histórico registrado y en sus últimos 20 cara a cara. Con menos de 20 se indica cuántos hay.</p>'
+        'en todo el histórico registrado y en sus últimos 20 cara a cara.</p>'
         '<div class="upcoming-filters"><label>Fecha <select class="draw-block-date"></select></label>'
         '<label>Liga <select class="draw-block-league"><option value="">Todas</option>'
         '<option value="GT">GT</option><option value="EADRIATIC">Eadriatic</option></select></label></div>'
