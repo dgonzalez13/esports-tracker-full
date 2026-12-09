@@ -42,8 +42,8 @@ def build_draw_time_blocks(data, records, reference):
             _, league, a, b = key
             row = matches[key]
             is_draw = row['result'] == 'E'
-            player_key, rival_key = (league, row['player_key']), (league, row['rival_key'])
-            if (league, a, b) in eligible_pairs:
+            pair = (league, a, b)
+            if pair in eligible_pairs:
                 local = stamp.astimezone(MADRID)
                 minutes_after_slot = local.minute % 15
                 slot = local.replace(minute=local.minute - minutes_after_slot)
@@ -57,9 +57,9 @@ def build_draw_time_blocks(data, records, reference):
                     'players': [row['player'], row['rival']],
                     'score': score,
                     'draw': is_draw,
-                    'rates': [rates(player_key), rates(rival_key)],
+                    'rates': rates(pair),
                 })
-            updates.extend(((player_key, is_draw), (rival_key, is_draw)))
+                updates.append((pair, is_draw))
         # A match at the same recorded kickoff cannot contribute to another's rates.
         for key, is_draw in updates:
             played[key] += 1
@@ -76,15 +76,15 @@ def render_draw_time_blocks(days):
         '<div class="match-panel-body">'
         '<p class="section-subtitle">Partidos finalizados entre jugadores del mismo grupo configurado. '
         'Horas de Madrid. Cada franja reúne los inicios del cuarto de hora y hasta cinco minutos después. '
-        'Los porcentajes son los empates de cada jugador frente a todos sus rivales antes del inicio, '
-        'en el histórico registrado y en sus últimos 20 partidos. Con menos de 20 se indica cuántos hay.</p>'
+        'Los porcentajes se calculan con los enfrentamientos anteriores de la misma pareja, '
+        'en todo el histórico registrado y en sus últimos 20 cara a cara. Con menos de 20 se indica cuántos hay.</p>'
         '<div class="upcoming-filters"><label>Fecha <select class="draw-block-date"></select></label>'
         '<label>Liga <select class="draw-block-league"><option value="">Todas</option>'
         '<option value="GT">GT</option><option value="EADRIATIC">Eadriatic</option></select></label></div>'
+        '<p class="draw-block-history" hidden></p>'
         '<div class="table-wrap"><table><thead><tr>'
-        '<th scope="col">Inicio</th><th scope="col">Liga</th><th scope="col">Jugador A</th>'
-        '<th scope="col">E% A histórico</th><th scope="col">E% A últimos 20</th>'
-        '<th scope="col">Jugador B</th><th scope="col">E% B histórico</th><th scope="col">E% B últimos 20</th>'
+        '<th scope="col">Inicio</th><th scope="col">Liga</th><th scope="col">Jugadores</th>'
+        '<th scope="col">E% cara a cara histórico</th><th scope="col">E% últimos 20 cara a cara</th>'
         '<th scope="col">Resultado</th></tr></thead><tbody></tbody></table></div>'
         '<p class="draw-block-empty" hidden>No hay partidos finalizados para esta selección.</p>'
         '</div></details>'
