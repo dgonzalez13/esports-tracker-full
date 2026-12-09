@@ -26,15 +26,17 @@
             const heading = rows.appendChild(document.createElement('tr'));
             heading.className = 'draw-block-heading';
             const cell = heading.appendChild(document.createElement('th'));
-            cell.colSpan = 6;
+            cell.colSpan = 7;
             cell.textContent = block.slot || 'Fuera de franja';
             for (const match of block.matches) {
                 const row = rows.appendChild(document.createElement('tr'));
                 if (match.draw) row.className = 'draw-block-draw';
                 const [draws, played, recentDraws, recentPlayed] = match.rates;
+                const average = recentPlayed === 20
+                    ? `${percent.format(50 * (draws / played + recentDraws / recentPlayed))} %` : '—';
                 const result = match.score.join('–') + (match.draw ? ' · Empate' : '');
                 const values = [match.time, match.league, match.players.join(' – '),
-                    rate(draws, played), rate(recentDraws, recentPlayed, 20), result];
+                    rate(draws, played), rate(recentDraws, recentPlayed, 20), average, result];
                 for (const value of values) {
                     row.appendChild(document.createElement('td')).textContent = value;
                 }
