@@ -33,7 +33,8 @@
                 if (match.draw) row.className = 'draw-block-draw';
                 const [draws, played, recentDraws, recentPlayed] = match.rates;
                 const average = recentPlayed === 20
-                    ? `${percent.format(50 * (draws / played + recentDraws / recentPlayed))} %` : '—';
+                    ? `${percent.format(50 * (draws / played + recentDraws / recentPlayed))} %`
+                    : played ? `${rate(draws, played)}*` : '—';
                 const result = match.score.join('–') + (match.draw ? ' · Empate' : '');
                 const values = [match.time, match.league, match.players.join(' – '),
                     rate(draws, played), rate(recentDraws, recentPlayed, 20), average, result];
