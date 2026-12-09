@@ -12,6 +12,14 @@
         return played < minimum ? '—' : `${percent.format(100 * draws / played)} %`;
     }
 
+    function meanRate([draws, played, recentDraws, recentPlayed]) {
+        if (!played) return null;
+        const value = recentPlayed === 20
+            ? 50 * (draws / played + recentDraws / recentPlayed)
+            : 100 * draws / played;
+        return Number(value.toFixed(2));
+    }
+
     function renderTable(container, matches, showResult) {
         const blocks = [];
         for (const match of matches) {
@@ -27,13 +35,18 @@
             const cell = heading.appendChild(document.createElement('th'));
             cell.colSpan = showResult ? 7 : 6;
             cell.textContent = block.slot || 'Fuera de franja';
-            for (const match of block.matches) {
+            const averages = block.matches.map(match => meanRate(match.rates));
+            const highest = block.slot ? Math.max(...averages.filter(value => value !== null)) : -Infinity;
+            for (const [index, match] of block.matches.entries()) {
                 const row = rows.appendChild(document.createElement('tr'));
-                if (match.draw) row.className = 'draw-block-draw';
+                if (match.draw) row.classList.add('draw-block-draw');
+                const mean = averages[index];
+                if (mean === highest) {
+                    row.classList.add(!showResult ? 'draw-block-top-pending'
+                        : match.draw ? 'draw-block-top-draw' : 'draw-block-top-miss');
+                }
                 const [draws, played, recentDraws, recentPlayed] = match.rates;
-                const average = recentPlayed === 20
-                    ? `${percent.format(50 * (draws / played + recentDraws / recentPlayed))} %`
-                    : played ? `${rate(draws, played)}*` : '—';
+                const average = mean === null ? '—' : `${percent.format(mean)} %${recentPlayed < 20 ? '*' : ''}`;
                 const values = [match.time, match.league, match.players.join(' – '),
                     rate(draws, played), rate(recentDraws, recentPlayed, 20), average];
                 if (showResult) values.push(match.score.join('–') + (match.draw ? ' · Empate' : ''));

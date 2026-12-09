@@ -110,6 +110,8 @@ def render_draw_time_blocks(days):
         'Los porcentajes se calculan con los enfrentamientos anteriores de la misma pareja, '
         'en todo el histórico registrado y en sus últimos 20 cara a cara. '
         'Los pendientes proceden del calendario publicado.</p>'
+        '<p class="section-subtitle">Se resalta el E% medio más alto de cada franja: '
+        'azul si está pendiente, verde si empató y rojo si no empató.</p>'
         '<div class="upcoming-filters"><label>Fecha <select class="draw-block-date"></select></label>'
         '<label>Liga <select class="draw-block-league"><option value="">Todas</option>'
         '<option value="GT">GT</option><option value="EADRIATIC">Eadriatic</option></select></label></div>'
@@ -117,7 +119,10 @@ def render_draw_time_blocks(days):
         + render_match_table('completed', 'Partidos disputados', 'No hay partidos finalizados para esta selección.')
         + '</div></details>'
         '<style>#draw-time-blocks .draw-block-heading th {background:#e8eef5;text-align:left} '
-        '#draw-time-blocks .draw-block-draw td:last-child {color:#14532d;background:#dcfce7;font-weight:700}</style>'
+        '#draw-time-blocks .draw-block-draw td:last-child {color:#14532d;background:#dcfce7;font-weight:700}'
+        '#draw-time-blocks .draw-block-top-pending > td {background:#dbeafe;color:#1e3a8a}'
+        '#draw-time-blocks .draw-block-top-draw > td {background:#dcfce7;color:#14532d}'
+        '#draw-time-blocks .draw-block-top-miss > td {background:#fee2e2;color:#7f1d1d}</style>'
         f'<script type="application/json">{payload}</script></section>'
         '<script>' + Path(__file__).with_suffix('.js').read_text(encoding='utf-8') + '</script>'
     )
