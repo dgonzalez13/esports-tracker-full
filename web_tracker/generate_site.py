@@ -2463,8 +2463,8 @@ def main():
     current_streaks = load_current_streaks(tracked_players, records)
     reference_time = datetime.now(timezone.utc)
     group_analysis['team_stats'] = calculate_team_stats(statistics_records, reference_time)
-    group_analysis['draw_time_blocks'] = build_draw_time_blocks(group_analysis, statistics_records, reference_time)
     schedule = load_schedule()
+    group_analysis['draw_time_blocks'] = build_draw_time_blocks(group_analysis, statistics_records, reference_time, schedule)
     attach_recent_group_h2h(group_analysis, records, reference_time, schedule,
                             load_daily_pair_sequences(BASE, reference_time))
     snapshot = calculate_operational_snapshot(

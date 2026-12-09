@@ -3,8 +3,8 @@
     const panel = section.querySelector('details');
     const date = section.querySelector('.draw-block-date');
     const league = section.querySelector('.draw-block-league');
-    const body = section.querySelector('tbody');
-    const empty = section.querySelector('.draw-block-empty');
+    const pending = section.querySelector('.draw-block-pending');
+    const completed = section.querySelector('.draw-block-completed');
     const percent = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
     let days;
 
@@ -12,8 +12,7 @@
         return played < minimum ? '—' : `${percent.format(100 * draws / played)} %`;
     }
 
-    function render() {
-        const matches = (days[date.value] || []).filter(match => !league.value || match.league === league.value);
+    function renderTable(container, matches, showResult) {
         const blocks = [];
         for (const match of matches) {
             if (!blocks.length || blocks.at(-1).slot !== match.slot) {
@@ -26,7 +25,7 @@
             const heading = rows.appendChild(document.createElement('tr'));
             heading.className = 'draw-block-heading';
             const cell = heading.appendChild(document.createElement('th'));
-            cell.colSpan = 7;
+            cell.colSpan = showResult ? 7 : 6;
             cell.textContent = block.slot || 'Fuera de franja';
             for (const match of block.matches) {
                 const row = rows.appendChild(document.createElement('tr'));
@@ -35,27 +34,47 @@
                 const average = recentPlayed === 20
                     ? `${percent.format(50 * (draws / played + recentDraws / recentPlayed))} %`
                     : played ? `${rate(draws, played)}*` : '—';
-                const result = match.score.join('–') + (match.draw ? ' · Empate' : '');
                 const values = [match.time, match.league, match.players.join(' – '),
-                    rate(draws, played), rate(recentDraws, recentPlayed, 20), average, result];
+                    rate(draws, played), rate(recentDraws, recentPlayed, 20), average];
+                if (showResult) values.push(match.score.join('–') + (match.draw ? ' · Empate' : ''));
                 for (const value of values) {
                     row.appendChild(document.createElement('td')).textContent = value;
                 }
             }
         }
-        body.replaceChildren(rows);
-        empty.hidden = matches.length > 0;
+        container.querySelector('tbody').replaceChildren(rows);
+        container.querySelector('.table-wrap').hidden = !matches.length;
+        container.querySelector('.draw-block-empty').hidden = matches.length > 0;
+    }
+
+    function selectedMatches() {
+        return (days[date.value] || []).filter(match => !league.value || match.league === league.value);
+    }
+
+    function renderPending() {
+        const now = Date.now();
+        renderTable(pending, selectedMatches().filter(match => match.kickoff > now), false);
+    }
+
+    function render() {
+        renderPending();
+        renderTable(completed, selectedMatches().filter(match => match.score), true);
     }
 
     panel.addEventListener('toggle', () => {
-        if (!panel.open || days) return;
-        days = JSON.parse(section.querySelector('script[type="application/json"]').textContent);
-        for (const day of Object.keys(days).sort().reverse()) {
-            date.add(new Option(day.split('-').reverse().join('/'), day));
+        if (!panel.open) return;
+        if (!days) {
+            days = JSON.parse(section.querySelector('script[type="application/json"]').textContent);
+            for (const day of Object.keys(days).sort().reverse()) {
+                date.add(new Option(day.split('-').reverse().join('/'), day));
+            }
+            const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+            if (days[today]) date.value = today;
+            date.disabled = !date.options.length;
         }
-        date.disabled = !date.options.length;
         render();
     });
     date.addEventListener('change', render);
     league.addEventListener('change', render);
+    setInterval(() => { if (panel.open && days) renderPending(); }, 30000);
 })();
