@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "analysis_scope": "historical TXT; h2h_alerts are operational JSONL-filtered",
-  "generated_at": "09/12/2026 21:56:38 CET",
+  "generated_at": "09/12/2026 22:08:35 CET",
   "league": "GT",
   "files_count": 253,
   "data_from": "20260401",
@@ -480,10 +480,10 @@
         "Thunder",
         "Voodoo"
       ],
-      "target_repr": "{'Voodoo', 'Lawyer', 'Acid', 'Scorpion', 'Thunder'}",
+      "target_repr": "{'Lawyer', 'Voodoo', 'Thunder', 'Acid', 'Scorpion'}",
       "h2h_keys": [
-        "Voodoo",
         "Lawyer",
+        "Voodoo",
         "Scorpion",
         "Thunder",
         "Acid"
@@ -598,12 +598,17 @@
       ],
       "dominance": [
         {
+          "player": "Lawyer",
+          "wins": 0,
+          "rivals": 4
+        },
+        {
           "player": "Voodoo",
           "wins": 2,
           "rivals": 4
         },
         {
-          "player": "Lawyer",
+          "player": "Thunder",
           "wins": 0,
           "rivals": 4
         },
@@ -614,11 +619,6 @@
         },
         {
           "player": "Scorpion",
-          "wins": 0,
-          "rivals": 4
-        },
-        {
-          "player": "Thunder",
           "wins": 0,
           "rivals": 4
         }
@@ -1282,7 +1282,7 @@
         "Habibi",
         "Hulk"
       ],
-      "target_repr": "{'Habibi', 'Vendetta', 'Hulk', 'King', 'Carlos'}",
+      "target_repr": "{'Habibi', 'King', 'Vendetta', 'Carlos', 'Hulk'}",
       "h2h_keys": [
         "Habibi",
         "Hulk",
@@ -1413,23 +1413,23 @@
           "rivals": 4
         },
         {
-          "player": "Vendetta",
+          "player": "King",
           "wins": 0,
           "rivals": 4
         },
         {
-          "player": "Hulk",
-          "wins": 1,
-          "rivals": 4
-        },
-        {
-          "player": "King",
+          "player": "Vendetta",
           "wins": 0,
           "rivals": 4
         },
         {
           "player": "Carlos",
           "wins": 0,
+          "rivals": 4
+        },
+        {
+          "player": "Hulk",
+          "wins": 1,
           "rivals": 4
         }
       ],
@@ -2564,10 +2564,10 @@
             "Thunder",
             "Voodoo"
           ],
-          "target_repr": "{'Voodoo', 'Lawyer', 'Acid', 'Scorpion', 'Thunder'}",
+          "target_repr": "{'Lawyer', 'Voodoo', 'Thunder', 'Acid', 'Scorpion'}",
           "h2h_keys": [
-            "Voodoo",
             "Lawyer",
+            "Voodoo",
             "Scorpion",
             "Thunder",
             "Acid"
@@ -2682,12 +2682,17 @@
           ],
           "dominance": [
             {
+              "player": "Lawyer",
+              "wins": 0,
+              "rivals": 4
+            },
+            {
               "player": "Voodoo",
               "wins": 2,
               "rivals": 4
             },
             {
-              "player": "Lawyer",
+              "player": "Thunder",
               "wins": 0,
               "rivals": 4
             },
@@ -2698,11 +2703,6 @@
             },
             {
               "player": "Scorpion",
-              "wins": 0,
-              "rivals": 4
-            },
-            {
-              "player": "Thunder",
               "wins": 0,
               "rivals": 4
             }
@@ -3366,7 +3366,7 @@
             "Habibi",
             "Hulk"
           ],
-          "target_repr": "{'Habibi', 'Vendetta', 'Hulk', 'King', 'Carlos'}",
+          "target_repr": "{'Habibi', 'King', 'Vendetta', 'Carlos', 'Hulk'}",
           "h2h_keys": [
             "Habibi",
             "Hulk",
@@ -3497,23 +3497,23 @@
               "rivals": 4
             },
             {
-              "player": "Vendetta",
+              "player": "King",
               "wins": 0,
               "rivals": 4
             },
             {
-              "player": "Hulk",
-              "wins": 1,
-              "rivals": 4
-            },
-            {
-              "player": "King",
+              "player": "Vendetta",
               "wins": 0,
               "rivals": 4
             },
             {
               "player": "Carlos",
               "wins": 0,
+              "rivals": 4
+            },
+            {
+              "player": "Hulk",
+              "wins": 1,
               "rivals": 4
             }
           ],
@@ -4739,10 +4739,10 @@
             "Andrew",
             "Matrix"
           ],
-          "target_repr": "{'Eduardo', 'Matrix', 'Dominic', 'Andrew', 'Dexter'}",
+          "target_repr": "{'Andrew', 'Dominic', 'Dexter', 'Eduardo', 'Matrix'}",
           "h2h_keys": [
-            "Eduardo",
             "Dexter",
+            "Eduardo",
             "Matrix",
             "Andrew",
             "Dominic"
@@ -4809,7 +4809,7 @@
             {
               "position": 3,
               "player": "Andrew",
-              "score": -47.70841448496902
+              "score": -47.70841448496901
             },
             {
               "position": 4,
@@ -4824,13 +4824,8 @@
           ],
           "dominance": [
             {
-              "player": "Eduardo",
-              "wins": 1,
-              "rivals": 4
-            },
-            {
-              "player": "Matrix",
-              "wins": 3,
+              "player": "Andrew",
+              "wins": 0,
               "rivals": 4
             },
             {
@@ -4839,13 +4834,18 @@
               "rivals": 4
             },
             {
-              "player": "Andrew",
+              "player": "Dexter",
               "wins": 0,
               "rivals": 4
             },
             {
-              "player": "Dexter",
-              "wins": 0,
+              "player": "Eduardo",
+              "wins": 1,
+              "rivals": 4
+            },
+            {
+              "player": "Matrix",
+              "wins": 3,
               "rivals": 4
             }
           ],
@@ -5508,11 +5508,11 @@
             "Sebastian",
             "Iron"
           ],
-          "target_repr": "{'Kaizen', 'Sebastian', 'William', 'George', 'Iron'}",
+          "target_repr": "{'Kaizen', 'George', 'Sebastian', 'William', 'Iron'}",
           "h2h_keys": [
+            "George",
             "Sebastian",
             "William",
-            "George",
             "Iron",
             "Kaizen"
           ],
@@ -5639,6 +5639,11 @@
               "rivals": 4
             },
             {
+              "player": "George",
+              "wins": 1,
+              "rivals": 4
+            },
+            {
               "player": "Sebastian",
               "wins": 0,
               "rivals": 4
@@ -5646,11 +5651,6 @@
             {
               "player": "William",
               "wins": 0,
-              "rivals": 4
-            },
-            {
-              "player": "George",
-              "wins": 1,
               "rivals": 4
             },
             {
