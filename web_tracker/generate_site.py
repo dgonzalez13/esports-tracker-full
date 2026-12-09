@@ -23,6 +23,7 @@ from match_history import name_key
 from current_streaks_v2 import _record_time
 from fixture_schedule import load_schedule
 from web_tracker.upcoming_matches import render_upcoming_matches, upcoming_fixtures
+from web_tracker.draw_time_blocks import build_draw_time_blocks, render_draw_time_blocks
 from web_tracker.player_indicators import decorate_player_names
 from web_tracker.pair_series_schedule import pair_series_schedule, cancelled_pair_counts
 from web_tracker.daily_pair_watch import daily_pair_sequences, next_pair_time, daily_pair_events, daily_watch_state
@@ -311,6 +312,7 @@ def render_page(data, current_streaks, current_streaks_v2=None, schedule=None):
     {render_underdog_matchups(data)}
     {render_first_win_followups(data)}
     {render_first_win_window_candidates(data)}
+    {render_draw_time_blocks(data.get("draw_time_blocks", {}))}
     {render_team_statistics(data.get("team_stats", []))}
     {render_group_dashboard(data, current_streaks)}
 </main>
@@ -2461,6 +2463,7 @@ def main():
     current_streaks = load_current_streaks(tracked_players, records)
     reference_time = datetime.now(timezone.utc)
     group_analysis['team_stats'] = calculate_team_stats(statistics_records, reference_time)
+    group_analysis['draw_time_blocks'] = build_draw_time_blocks(group_analysis, statistics_records, reference_time)
     schedule = load_schedule()
     attach_recent_group_h2h(group_analysis, records, reference_time, schedule,
                             load_daily_pair_sequences(BASE, reference_time))
