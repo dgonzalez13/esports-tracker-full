@@ -81,7 +81,6 @@ def render_draw_time_blocks(days):
         '<div class="upcoming-filters"><label>Fecha <select class="draw-block-date"></select></label>'
         '<label>Liga <select class="draw-block-league"><option value="">Todas</option>'
         '<option value="GT">GT</option><option value="EADRIATIC">Eadriatic</option></select></label></div>'
-        '<p class="draw-block-history" hidden></p>'
         '<div class="table-wrap"><table><thead><tr>'
         '<th scope="col">Inicio</th><th scope="col">Liga</th><th scope="col">Jugadores</th>'
         '<th scope="col">E% cara a cara histórico</th><th scope="col">E% últimos 20 cara a cara</th>'

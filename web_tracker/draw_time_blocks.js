@@ -5,49 +5,14 @@
     const league = section.querySelector('.draw-block-league');
     const body = section.querySelector('tbody');
     const empty = section.querySelector('.draw-block-empty');
-    const history = section.querySelector('.draw-block-history');
     const percent = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
     let days;
-    let historicalLeague;
 
     function rate(draws, played, minimum = 1) {
         return played < minimum ? `— (n=${played})` : `${percent.format(100 * draws / played)} % (n=${played})`;
     }
 
-    function renderHistory() {
-        if (historicalLeague === league.value) return;
-        historicalLeague = league.value;
-        const sizes = new Map();
-        for (const matches of Object.values(days)) {
-            const slots = new Map();
-            for (const match of matches) {
-                if (!match.slot || (league.value && match.league !== league.value)) continue;
-                if (!slots.has(match.slot)) slots.set(match.slot, { count: 0, draw: false });
-                const slot = slots.get(match.slot);
-                slot.count++;
-                slot.draw ||= match.draw;
-            }
-            for (const { count, draw } of slots.values()) {
-                if (count < 4) continue;
-                if (!sizes.has(count)) sizes.set(count, { count: 0, draws: 0 });
-                const size = sizes.get(count);
-                size.count++;
-                size.draws += Number(draw);
-            }
-        }
-        const groups = [...sizes].sort((a, b) => a[0] - b[0]);
-        const total = groups.reduce((sum, [, group]) => sum + group.count, 0);
-        const draws = groups.reduce((sum, [, group]) => sum + group.draws, 0);
-        const detail = groups.map(([size, group]) =>
-            `${size} partidos: ${group.draws}/${group.count} (${percent.format(100 * group.draws / group.count)} %)`);
-        history.hidden = !total;
-        history.textContent = total
-            ? `En todo el histórico, franjas de 4 o más partidos con al menos un empate: ${draws}/${total} (${percent.format(100 * draws / total)} %). ${detail.join(' · ')}.`
-            : '';
-    }
-
     function render() {
-        renderHistory();
         const matches = (days[date.value] || []).filter(match => !league.value || match.league === league.value);
         const blocks = [];
         for (const match of matches) {
