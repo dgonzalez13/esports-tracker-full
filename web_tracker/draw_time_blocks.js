@@ -5,7 +5,9 @@
     const league = section.querySelector('.draw-block-league');
     const pending = section.querySelector('.draw-block-pending');
     const completed = section.querySelector('.draw-block-completed');
+    const stats = section.querySelector('.draw-block-stats');
     const percent = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
+    const highlightThreshold = 25;
     let days;
 
     function rate(draws, played, minimum = 1) {
@@ -30,16 +32,17 @@
         }
         const rows = document.createDocumentFragment();
         for (const block of blocks) {
+            if (!block.slot) continue;
+            const averages = block.matches.map(match => meanRate(match.rates));
+            const highest = Math.max(...averages.filter(value => value !== null));
+            if (highest <= highlightThreshold) continue;
             const heading = rows.appendChild(document.createElement('tr'));
             heading.className = 'draw-block-heading';
             const cell = heading.appendChild(document.createElement('th'));
             cell.colSpan = showResult ? 7 : 6;
-            cell.textContent = block.slot || 'Fuera de franja';
-            const averages = block.matches.map(match => meanRate(match.rates));
-            const highest = block.slot ? Math.max(...averages.filter(value => value !== null)) : -Infinity;
+            cell.textContent = block.slot;
             for (const [index, match] of block.matches.entries()) {
                 const row = rows.appendChild(document.createElement('tr'));
-                if (match.draw) row.classList.add('draw-block-draw');
                 const mean = averages[index];
                 if (mean === highest) {
                     row.classList.add(!showResult ? 'draw-block-top-pending'
@@ -55,9 +58,10 @@
                 }
             }
         }
+        const hasVisibleRows = rows.hasChildNodes();
         container.querySelector('tbody').replaceChildren(rows);
-        container.querySelector('.table-wrap').hidden = !matches.length;
-        container.querySelector('.draw-block-empty').hidden = matches.length > 0;
+        container.querySelector('.table-wrap').hidden = !hasVisibleRows;
+        container.querySelector('.draw-block-empty').hidden = hasVisibleRows;
     }
 
     function selectedMatches() {
@@ -67,6 +71,66 @@
     function renderPending() {
         const now = Date.now();
         renderTable(pending, selectedMatches().filter(match => match.kickoff > now), false);
+    }
+
+    function renderStats() {
+        const turns = new Map();
+        for (const day of Object.keys(days).sort()) {
+            const slots = new Map();
+            for (const match of days[day]) {
+                if (!match.score || !match.slot || (league.value && match.league !== league.value)) continue;
+                const mean = meanRate(match.rates);
+                if (mean === null) continue;
+                const top = slots.get(match.slot);
+                if (!top || mean > top.mean) {
+                    slots.set(match.slot, { mean, draw: match.draw });
+                } else if (mean === top.mean && match.draw) {
+                    top.draw = true;
+                }
+            }
+            for (const slot of [...slots.keys()].sort()) {
+                const [hour, minute] = slot.split(':').map(Number);
+                const time = hour * 60 + minute;
+                let key;
+                if (time >= 420 && time <= 720) key = day + '/morning';
+                else if (time >= 900 && time <= 1200) key = day + '/afternoon';
+                else if (time >= 1380) key = day + '/night';
+                else if (time <= 240) {
+                    const previousDay = new Date(Date.parse(day) - 86400000).toISOString().slice(0, 10);
+                    key = previousDay + '/night';
+                } else continue;
+                if (!turns.has(key)) turns.set(key, []);
+                const top = slots.get(slot);
+                if (top.mean > highlightThreshold) turns.get(key).push(top.draw);
+            }
+        }
+
+        const firstHits = [];
+        let eligibleSlots = 0;
+        let eligibleTurns = 0;
+        let noHit = 0;
+        for (const slots of turns.values()) {
+            if (!slots.length) continue;
+            eligibleSlots += slots.length;
+            eligibleTurns++;
+            const firstHit = slots.indexOf(true);
+            if (firstHit === -1) noHit++;
+            else firstHits[firstHit] = (firstHits[firstHit] || 0) + 1;
+        }
+        stats.querySelector('.draw-block-stats-total').textContent =
+            `${eligibleSlots} franjas elegibles en ${eligibleTurns} de ${turns.size} turnos evaluados. ` +
+            'Una franja acierta si empata algún partido con el E% medio máximo.';
+        const rows = document.createDocumentFragment();
+        const results = Array.from({ length: Math.max(7, firstHits.length) },
+            (_, index) => [`${index + 1}.ª`, firstHits[index] || 0]);
+        results.push(['Sin acierto con franjas elegibles', noHit],
+            ['Sin franjas elegibles', turns.size - eligibleTurns]);
+        for (const [label, count] of results) {
+            const row = rows.appendChild(document.createElement('tr'));
+            row.appendChild(document.createElement('td')).textContent = label;
+            row.appendChild(document.createElement('td')).textContent = count;
+        }
+        stats.querySelector('tbody').replaceChildren(rows);
     }
 
     function render() {
@@ -86,8 +150,12 @@
             date.disabled = !date.options.length;
         }
         render();
+        renderStats();
     });
     date.addEventListener('change', render);
-    league.addEventListener('change', render);
+    league.addEventListener('change', () => {
+        render();
+        renderStats();
+    });
     setInterval(() => { if (panel.open && days) renderPending(); }, 30000);
 })();
