@@ -1,11 +1,13 @@
 (() => {
     const section = document.getElementById('draw-time-blocks');
-    const panel = section.querySelector('details');
+    const panel = section.querySelector('details:not(.draw-block-stats)');
     const date = section.querySelector('.draw-block-date');
     const league = section.querySelector('.draw-block-league');
     const pending = section.querySelector('.draw-block-pending');
     const completed = section.querySelector('.draw-block-completed');
     const stats = section.querySelector('.draw-block-stats');
+    const matchList = section.querySelector('.draw-block-list');
+    const matchText = matchList.querySelector('textarea');
     const percent = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
     const highlightThreshold = 25;
     let days;
@@ -23,6 +25,8 @@
     }
 
     function renderTable(container, matches, showResult) {
+        const now = Date.now();
+        const upcoming = [];
         const blocks = [];
         for (const match of matches) {
             if (!blocks.length || blocks.at(-1).slot !== match.slot) {
@@ -39,20 +43,25 @@
             const heading = rows.appendChild(document.createElement('tr'));
             heading.className = 'draw-block-heading';
             const cell = heading.appendChild(document.createElement('th'));
-            cell.colSpan = showResult ? 7 : 6;
+            cell.colSpan = 7;
             cell.textContent = block.slot;
             for (const [index, match] of block.matches.entries()) {
                 const row = rows.appendChild(document.createElement('tr'));
                 const mean = averages[index];
+                const started = !showResult && match.kickoff <= now;
                 if (mean === highest) {
                     row.classList.add(!showResult ? 'draw-block-top-pending'
                         : match.draw ? 'draw-block-top-draw' : 'draw-block-top-miss');
+                    if (!showResult && !started) {
+                        upcoming.push(`${match.time.replace(':', '.')} - ${match.players.join(' - ')}`);
+                    }
                 }
                 const [draws, played, recentDraws, recentPlayed] = match.rates;
                 const average = mean === null ? '—' : `${percent.format(mean)} %${recentPlayed < 20 ? '*' : ''}`;
                 const values = [match.time, match.league, match.players.join(' – '),
                     rate(draws, played), rate(recentDraws, recentPlayed, 20), average];
                 if (showResult) values.push(match.score.join('–') + (match.draw ? ' · Empate' : ''));
+                else values.push(started ? 'Iniciado · pendiente de resultado' : 'Programado');
                 for (const value of values) {
                     row.appendChild(document.createElement('td')).textContent = value;
                 }
@@ -62,6 +71,11 @@
         container.querySelector('tbody').replaceChildren(rows);
         container.querySelector('.table-wrap').hidden = !hasVisibleRows;
         container.querySelector('.draw-block-empty').hidden = hasVisibleRows;
+        if (!showResult) {
+            const value = upcoming.join('\n\n');
+            if (matchText.value !== value) matchText.value = value;
+            matchList.hidden = !upcoming.length;
+        }
     }
 
     function selectedMatches() {
@@ -69,8 +83,7 @@
     }
 
     function renderPending() {
-        const now = Date.now();
-        renderTable(pending, selectedMatches().filter(match => match.kickoff > now), false);
+        renderTable(pending, selectedMatches().filter(match => !match.score), false);
     }
 
     function renderStats() {
@@ -119,16 +132,19 @@
         }
         stats.querySelector('.draw-block-stats-total').textContent =
             `${eligibleSlots} franjas elegibles en ${eligibleTurns} de ${turns.size} turnos evaluados. ` +
-            'Una franja acierta si empata algún partido con el E% medio máximo.';
+            'Histórico de la liga seleccionada. Turnos de Madrid: 07:00–12:00, 15:00–20:00 y 23:00–04:00. ' +
+            'Una franja acierta si empata algún partido con el E% medio máximo superior al 25 %.';
         const rows = document.createDocumentFragment();
-        const results = Array.from({ length: Math.max(7, firstHits.length) },
+        const results = Array.from({ length: 7 },
             (_, index) => [`${index + 1}.ª`, firstHits[index] || 0]);
-        results.push(['Sin acierto con franjas elegibles', noHit],
-            ['Sin franjas elegibles', turns.size - eligibleTurns]);
+        const laterHits = firstHits.slice(7).reduce((sum, count) => sum + count, 0);
+        results.push(['8.ª o posterior', laterHits], ['Sin acierto', noHit]);
         for (const [label, count] of results) {
             const row = rows.appendChild(document.createElement('tr'));
             row.appendChild(document.createElement('td')).textContent = label;
             row.appendChild(document.createElement('td')).textContent = count;
+            row.appendChild(document.createElement('td')).textContent =
+                eligibleTurns ? `${percent.format(100 * count / eligibleTurns)} %` : '—';
         }
         stats.querySelector('tbody').replaceChildren(rows);
     }
@@ -138,20 +154,15 @@
         renderTable(completed, selectedMatches().filter(match => match.score), true);
     }
 
-    panel.addEventListener('toggle', () => {
-        if (!panel.open) return;
-        if (!days) {
-            days = JSON.parse(section.querySelector('script[type="application/json"]').textContent);
-            for (const day of Object.keys(days).sort().reverse()) {
-                date.add(new Option(day.split('-').reverse().join('/'), day));
-            }
-            const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
-            if (days[today]) date.value = today;
-            date.disabled = !date.options.length;
-        }
-        render();
-        renderStats();
-    });
+    days = JSON.parse(section.querySelector('script[type="application/json"]').textContent);
+    for (const day of Object.keys(days).sort().reverse()) {
+        date.add(new Option(day.split('-').reverse().join('/'), day));
+    }
+    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+    if (days[today]) date.value = today;
+    date.disabled = !date.options.length;
+    renderStats();
+    panel.addEventListener('toggle', () => { if (panel.open) render(); });
     date.addEventListener('change', render);
     league.addEventListener('change', () => {
         render();

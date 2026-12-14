@@ -5,11 +5,12 @@ from html import escape
 from zoneinfo import ZoneInfo
 
 
-def upcoming_fixtures(schedule, reference):
+def upcoming_fixtures(schedule, reference, *, include_started=False):
     fixtures = {}
     for league, source in schedule.get("sources", {}).items():
         for row in source.get("records", []):
-            if row.get("fixture_status") != "scheduled" or row.get("result"):
+            status = row.get("fixture_status")
+            if status not in {"scheduled", "unknown"} or row.get("result"):
                 continue
             try:
                 stamp = datetime.fromisoformat(row["timestamp_utc"].replace("Z", "+00:00"))
@@ -18,7 +19,8 @@ def upcoming_fixtures(schedule, reference):
             except (KeyError, TypeError, ValueError, AttributeError):
                 continue
             player, rival = row.get("player"), row.get("rival")
-            if stamp < reference or not player or not rival:
+            if (not player or not rival or (stamp < reference and not include_started)
+                    or (status == "unknown" and (not include_started or stamp > reference))):
                 continue
             identity = (league, row.get("match_id") or (
                 stamp.isoformat(), tuple(sorted((player.casefold(), rival.casefold())))

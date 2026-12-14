@@ -52,13 +52,24 @@ def build_draw_time_blocks(data, records, reference, schedule=None):
             **result,
         })
 
-    for stamp, simultaneous in groupby(sorted(matches), key=lambda key: key[0]):
+    scheduled = {}
+    for fixture in upcoming_fixtures(schedule or {}, reference, include_started=True):
+        a, b = fixture['player'], fixture['rival']
+        pair = (fixture['league'], *sorted((name_key(a), name_key(b))))
+        key = (fixture['timestamp'], *pair)
+        if pair in eligible_pairs and key not in matches:
+            scheduled.setdefault(key, [a, b])
+
+    for stamp, simultaneous in groupby(sorted(matches.keys() | scheduled.keys()), key=lambda key: key[0]):
         updates = []
         for key in simultaneous:
             _, league, a, b = key
+            pair = (league, a, b)
+            if key in scheduled:
+                add_match(stamp, pair, scheduled[key], kickoff=int(stamp.timestamp() * 1000))
+                continue
             row = matches[key]
             is_draw = row['result'] == 'E'
-            pair = (league, a, b)
             if pair in eligible_pairs:
                 score = [row['home_score'], row['away_score']]
                 if row.get('home_away') == 'away':
@@ -71,16 +82,6 @@ def build_draw_time_blocks(data, records, reference, schedule=None):
             draws[key] += is_draw
             recent[key].append(is_draw)
 
-    scheduled = set()
-    for fixture in upcoming_fixtures(schedule or {}, reference):
-        a, b = fixture['player'], fixture['rival']
-        pair = (fixture['league'], *sorted((name_key(a), name_key(b))))
-        stamp = fixture['timestamp']
-        key = (stamp, *pair)
-        if pair not in eligible_pairs or key in matches or key in scheduled:
-            continue
-        scheduled.add(key)
-        add_match(stamp, pair, [a, b], kickoff=int(stamp.timestamp() * 1000))
     return dict(days)
 
 
@@ -94,7 +95,7 @@ def render_match_table(kind, title, empty_message):
         '<th scope="col">E% cara a cara histórico</th><th scope="col">E% últimos 20 cara a cara</th>'
         '<th scope="col" title="Media al 50 % del histórico y de los últimos 20 cara a cara. '
         '* Solo histórico si hay menos de 20 enfrentamientos">E% medio</th>'
-        + ('<th scope="col">Resultado</th>' if completed else '')
+        + ('<th scope="col">Resultado</th>' if completed else '<th scope="col">Estado</th>')
         + '</tr></thead><tbody></tbody></table></div></div>'
     )
 
@@ -103,6 +104,11 @@ def render_draw_time_blocks(days):
     payload = json.dumps(days, ensure_ascii=True, separators=(',', ':')).replace('<', r'\u003c')
     return (
         '<section class="dashboard-section" id="draw-time-blocks">'
+        '<details class="match-panel draw-block-stats" open><summary><h2>Primer acierto por turno</h2></summary>'
+        '<div class="match-panel-body"><p class="draw-block-stats-total"></p><div class="table-wrap"><table>'
+        '<thead><tr><th scope="col">Franja elegible del primer acierto</th>'
+        '<th scope="col">Turnos</th><th scope="col">% de turnos elegibles</th></tr></thead>'
+        '<tbody></tbody></table></div></div></details>'
         '<details class="match-panel"><summary><h2>Empates por franja de inicio</h2></summary>'
         '<div class="match-panel-body">'
         '<p class="section-subtitle">Partidos entre jugadores del mismo grupo configurado. '
@@ -116,13 +122,9 @@ def render_draw_time_blocks(days):
         '<div class="upcoming-filters"><label>Fecha <select class="draw-block-date"></select></label>'
         '<label>Liga <select class="draw-block-league"><option value="">Todas</option>'
         '<option value="GT">GT</option><option value="EADRIATIC">Eadriatic</option></select></label></div>'
-        '<details class="draw-block-stats"><summary>Estadísticas del umbral por turno</summary>'
-        '<p class="section-subtitle">Todo el histórico de la liga seleccionada. Turnos en hora de Madrid: '
-        '07:00–12:00, 15:00–20:00 y 23:00–04:00. Solo cuentan franjas disputadas cuyo E% medio máximo supera el 25 %.</p>'
-        '<p class="draw-block-stats-total"></p><div class="table-wrap"><table>'
-        '<thead><tr><th scope="col">Franja elegible del primer acierto</th>'
-        '<th scope="col">Turnos</th></tr></thead><tbody></tbody></table></div></details>'
-        + render_match_table('pending', 'Partidos sin disputar', 'No hay franjas pendientes que superen el umbral para esta selección.')
+        '<div class="draw-block-list" hidden><label for="draw-block-text">Próximos partidos destacados</label>'
+        '<textarea id="draw-block-text" rows="5" readonly style="display:block;width:100%"></textarea></div>'
+        + render_match_table('pending', 'Partidos sin resultado', 'No hay franjas sin resultado que superen el umbral para esta selección.')
         + render_match_table('completed', 'Partidos disputados', 'No hay franjas disputadas que superen el umbral para esta selección.')
         + '</div></details>'
         '<style>#draw-time-blocks .draw-block-heading th {background:#e8eef5;text-align:left} '
