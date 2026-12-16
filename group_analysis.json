@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "analysis_scope": "historical TXT; h2h_alerts are operational JSONL-filtered",
-  "generated_at": "16/12/2026 09:22:29 CET",
+  "generated_at": "16/12/2026 09:25:43 CET",
   "league": "EADRIATIC",
   "files_count": 215,
   "data_from": "20260516",
@@ -612,12 +612,12 @@
         "Gabriel",
         "Flash"
       ],
-      "target_repr": "{'Leonardo', 'Noah', 'Gabriel', 'Cleo', 'Flash'}",
+      "target_repr": "{'Flash', 'Gabriel', 'Noah', 'Leonardo', 'Cleo'}",
       "h2h_keys": [
-        "Noah",
-        "Gabriel",
-        "Cleo",
         "Flash",
+        "Gabriel",
+        "Noah",
+        "Cleo",
         "Leonardo"
       ],
       "coincidencias_5": 0,
@@ -692,18 +692,13 @@
         {
           "position": 5,
           "player": "Leonardo",
-          "score": -78.82696708740446
+          "score": -78.82696708740447
         }
       ],
       "dominance": [
         {
-          "player": "Leonardo",
-          "wins": 0,
-          "rivals": 4
-        },
-        {
-          "player": "Noah",
-          "wins": 2,
+          "player": "Flash",
+          "wins": 1,
           "rivals": 4
         },
         {
@@ -712,13 +707,18 @@
           "rivals": 4
         },
         {
-          "player": "Cleo",
+          "player": "Noah",
+          "wins": 2,
+          "rivals": 4
+        },
+        {
+          "player": "Leonardo",
           "wins": 0,
           "rivals": 4
         },
         {
-          "player": "Flash",
-          "wins": 1,
+          "player": "Cleo",
+          "wins": 0,
           "rivals": 4
         }
       ],
@@ -1381,10 +1381,10 @@
         "Cezar",
         "Oliver"
       ],
-      "target_repr": "{'Alexander', 'Beckham', 'Oliver', 'Pascal', 'Cezar'}",
+      "target_repr": "{'Beckham', 'Alexander', 'Cezar', 'Oliver', 'Pascal'}",
       "h2h_keys": [
-        "Alexander",
         "Beckham",
+        "Alexander",
         "Pascal",
         "Oliver",
         "Cezar"
@@ -1502,17 +1502,22 @@
         {
           "position": 5,
           "player": "Beckham",
-          "score": -58.12199666661909
+          "score": -58.12199666661908
         }
       ],
       "dominance": [
+        {
+          "player": "Beckham",
+          "wins": 0,
+          "rivals": 4
+        },
         {
           "player": "Alexander",
           "wins": 0,
           "rivals": 4
         },
         {
-          "player": "Beckham",
+          "player": "Cezar",
           "wins": 0,
           "rivals": 4
         },
@@ -1524,11 +1529,6 @@
         {
           "player": "Pascal",
           "wins": 2,
-          "rivals": 4
-        },
-        {
-          "player": "Cezar",
-          "wins": 0,
           "rivals": 4
         }
       ],
@@ -2806,10 +2806,10 @@
             "Marco",
             "Cash"
           ],
-          "target_repr": "{'Mateo', 'Marco', 'Cash', 'Dante', 'Slim'}",
+          "target_repr": "{'Cash', 'Marco', 'Slim', 'Mateo', 'Dante'}",
           "h2h_keys": [
-            "Mateo",
             "Marco",
+            "Mateo",
             "Dante",
             "Cash",
             "Slim"
@@ -2891,8 +2891,8 @@
           ],
           "dominance": [
             {
-              "player": "Mateo",
-              "wins": 2,
+              "player": "Cash",
+              "wins": 1,
               "rivals": 4
             },
             {
@@ -2901,18 +2901,18 @@
               "rivals": 4
             },
             {
-              "player": "Cash",
-              "wins": 1,
+              "player": "Slim",
+              "wins": 0,
+              "rivals": 4
+            },
+            {
+              "player": "Mateo",
+              "wins": 2,
               "rivals": 4
             },
             {
               "player": "Dante",
               "wins": 2,
-              "rivals": 4
-            },
-            {
-              "player": "Slim",
-              "wins": 0,
               "rivals": 4
             }
           ],
@@ -3026,9 +3026,9 @@
               "weighted_score": 0.0,
               "worst_matchups": [
                 {
-                  "rival": "Mateo",
+                  "rival": "Cash",
                   "win_pct": 0.0,
-                  "matches": 4
+                  "matches": 3
                 },
                 {
                   "rival": "Marco",
@@ -3036,12 +3036,42 @@
                   "matches": 3
                 },
                 {
-                  "rival": "Cash",
+                  "rival": "Mateo",
                   "win_pct": 0.0,
-                  "matches": 3
+                  "matches": 4
                 }
               ],
               "worst_matchup_details": [
+                {
+                  "rival": "Cash",
+                  "W": 0,
+                  "D": 0,
+                  "L": 3,
+                  "matches": 3,
+                  "win_pct": 0.0,
+                  "draw_pct": 0.0,
+                  "loss_pct": 100.0,
+                  "seq": "DDD",
+                  "last5": "DDD",
+                  "last10": "DDD",
+                  "stk_win": 0,
+                  "stk_lose": 0
+                },
+                {
+                  "rival": "Marco",
+                  "W": 0,
+                  "D": 0,
+                  "L": 3,
+                  "matches": 3,
+                  "win_pct": 0.0,
+                  "draw_pct": 0.0,
+                  "loss_pct": 100.0,
+                  "seq": "DDD",
+                  "last5": "DDD",
+                  "last10": "DDD",
+                  "stk_win": 0,
+                  "stk_lose": 0
+                },
                 {
                   "rival": "Mateo",
                   "W": 0,
@@ -3054,36 +3084,6 @@
                   "seq": "DDDD",
                   "last5": "DDDD",
                   "last10": "DDDD",
-                  "stk_win": 0,
-                  "stk_lose": 0
-                },
-                {
-                  "rival": "Marco",
-                  "W": 0,
-                  "D": 0,
-                  "L": 3,
-                  "matches": 3,
-                  "win_pct": 0.0,
-                  "draw_pct": 0.0,
-                  "loss_pct": 100.0,
-                  "seq": "DDD",
-                  "last5": "DDD",
-                  "last10": "DDD",
-                  "stk_win": 0,
-                  "stk_lose": 0
-                },
-                {
-                  "rival": "Cash",
-                  "W": 0,
-                  "D": 0,
-                  "L": 3,
-                  "matches": 3,
-                  "win_pct": 0.0,
-                  "draw_pct": 0.0,
-                  "loss_pct": 100.0,
-                  "seq": "DDD",
-                  "last5": "DDD",
-                  "last10": "DDD",
                   "stk_win": 0,
                   "stk_lose": 0
                 }
@@ -3575,7 +3575,7 @@
             "Furious",
             "Crysis"
           ],
-          "target_repr": "{'Furious', 'David', 'Lio', 'Dusan', 'Crysis'}",
+          "target_repr": "{'Furious', 'Lio', 'Dusan', 'David', 'Crysis'}",
           "h2h_keys": [
             "Lio",
             "Crysis",
@@ -3706,11 +3706,6 @@
               "rivals": 4
             },
             {
-              "player": "David",
-              "wins": 0,
-              "rivals": 4
-            },
-            {
               "player": "Lio",
               "wins": 0,
               "rivals": 4
@@ -3718,6 +3713,11 @@
             {
               "player": "Dusan",
               "wins": 2,
+              "rivals": 4
+            },
+            {
+              "player": "David",
+              "wins": 0,
               "rivals": 4
             },
             {
@@ -4989,12 +4989,12 @@
             "Gabriel",
             "Flash"
           ],
-          "target_repr": "{'Leonardo', 'Noah', 'Gabriel', 'Cleo', 'Flash'}",
+          "target_repr": "{'Flash', 'Gabriel', 'Noah', 'Leonardo', 'Cleo'}",
           "h2h_keys": [
-            "Noah",
-            "Gabriel",
-            "Cleo",
             "Flash",
+            "Gabriel",
+            "Noah",
+            "Cleo",
             "Leonardo"
           ],
           "coincidencias_5": 0,
@@ -5069,18 +5069,13 @@
             {
               "position": 5,
               "player": "Leonardo",
-              "score": -78.82696708740446
+              "score": -78.82696708740447
             }
           ],
           "dominance": [
             {
-              "player": "Leonardo",
-              "wins": 0,
-              "rivals": 4
-            },
-            {
-              "player": "Noah",
-              "wins": 2,
+              "player": "Flash",
+              "wins": 1,
               "rivals": 4
             },
             {
@@ -5089,13 +5084,18 @@
               "rivals": 4
             },
             {
-              "player": "Cleo",
+              "player": "Noah",
+              "wins": 2,
+              "rivals": 4
+            },
+            {
+              "player": "Leonardo",
               "wins": 0,
               "rivals": 4
             },
             {
-              "player": "Flash",
-              "wins": 1,
+              "player": "Cleo",
+              "wins": 0,
               "rivals": 4
             }
           ],
@@ -5758,10 +5758,10 @@
             "Cezar",
             "Oliver"
           ],
-          "target_repr": "{'Alexander', 'Beckham', 'Oliver', 'Pascal', 'Cezar'}",
+          "target_repr": "{'Beckham', 'Alexander', 'Cezar', 'Oliver', 'Pascal'}",
           "h2h_keys": [
-            "Alexander",
             "Beckham",
+            "Alexander",
             "Pascal",
             "Oliver",
             "Cezar"
@@ -5879,17 +5879,22 @@
             {
               "position": 5,
               "player": "Beckham",
-              "score": -58.12199666661909
+              "score": -58.12199666661908
             }
           ],
           "dominance": [
+            {
+              "player": "Beckham",
+              "wins": 0,
+              "rivals": 4
+            },
             {
               "player": "Alexander",
               "wins": 0,
               "rivals": 4
             },
             {
-              "player": "Beckham",
+              "player": "Cezar",
               "wins": 0,
               "rivals": 4
             },
@@ -5901,11 +5906,6 @@
             {
               "player": "Pascal",
               "wins": 2,
-              "rivals": 4
-            },
-            {
-              "player": "Cezar",
-              "wins": 0,
               "rivals": 4
             }
           ],
