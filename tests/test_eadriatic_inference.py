@@ -62,7 +62,8 @@ class InferenceTests(unittest.TestCase):
 
     def test_recovered_calendar_suppresses_unpublished_pairs_but_keeps_official_fixtures(self):
         group = {'target': ['David', 'Fox']}
-        data = {'leagues': {'EADRIATIC': {'groups': [group]}}}
+        data = {'bettable_keys': [('EADRIATIC', 'david'), ('EADRIATIC', 'fox')],
+                'leagues': {'EADRIATIC': {'groups': [group]}}}
         attach_recent_group_h2h(data, [self.record()], self.reference, self.healthy_calendar('Other', 'Unknown'))
         row = group['recent_h2h']['players'][0]['rivals'][0]
         row.update(CandidateTests().rival())
@@ -91,8 +92,9 @@ class InferenceTests(unittest.TestCase):
         fixtures = {('EADRIATIC', ('david', 'fox')): [{'timestamp': self.reference.isoformat()}]}
         self.assertEqual(infer_eadriatic_pairs(rows[:2], self.reference, fixtures), [])
 
-    def test_unknown_pair_can_qualify_without_changing_configured_groups(self):
-        data = {'leagues': {'EADRIATIC': {'groups': []}}}
+    def test_active_pair_can_qualify_without_changing_configured_groups(self):
+        data = {'bettable_keys': [('EADRIATIC', 'david'), ('EADRIATIC', 'fox')],
+                'leagues': {'EADRIATIC': {'groups': []}}}
         stats = CandidateTests().rival()['pair_stats']
         with patch('web_tracker.generate_site.calculate_six_match_stats', return_value=stats):
             attach_recent_group_h2h(data, [self.record()], self.reference)
@@ -113,11 +115,25 @@ class InferenceTests(unittest.TestCase):
         self.assertNotIn('EADRIATIC David - Fox', render_bet_candidates(data))
         self.assertNotIn('<td>David</td>', render_eadriatic_possible_pairs(data))
 
+    def test_changing_tracked_players_removes_recent_pairs_immediately(self):
+        david, fox = ('EADRIATIC', 'david'), ('EADRIATIC', 'fox')
+        data = {'bettable_keys': [david, fox]}
+        records = [self.record()]
+        attach_recent_group_h2h(data, records, self.reference)
+        self.assertEqual(len(data['eadriatic_possible_pairs']), 1)
+        for active in ([david, ('GT', 'fox')], [fox], []):
+            with self.subTest(active=active):
+                data['bettable_keys'] = active
+                attach_recent_group_h2h(data, records, self.reference)
+                self.assertEqual(data['eadriatic_possible_pairs'], [])
+                self.assertEqual(data['inferred_eadriatic_players'], [])
+
     def test_configured_pair_preserves_historical_totals_and_is_not_duplicated(self):
         group = {'target': ['David', 'Fox'], 'h2h_matrix': [
             {'player': 'David', 'rivals': [{'rival': 'Fox', 'matches': 300, 'W': 150,
                                          'L': 100, 'win_pct': 50}]}]}
-        data = {'leagues': {'EADRIATIC': {'groups': [group]}}}
+        data = {'bettable_keys': [('EADRIATIC', 'david'), ('EADRIATIC', 'fox')],
+                'leagues': {'EADRIATIC': {'groups': [group]}}}
         attach_recent_group_h2h(data, [self.record()], self.reference)
         self.assertEqual(data['inferred_eadriatic_players'], [])
         row = group['recent_h2h']['players'][0]['rivals'][0]
@@ -125,10 +141,11 @@ class InferenceTests(unittest.TestCase):
         self.assertEqual(row['inferred_pair']['observed'], 1)
 
     def test_excluded_players_and_expired_observations_do_not_linger(self):
-        data = {'excluded_player_keys': [('EADRIATIC', 'david')]}
+        data = {'bettable_keys': [('EADRIATIC', 'david'), ('EADRIATIC', 'fox')],
+                'excluded_player_keys': [('EADRIATIC', 'david')]}
         attach_recent_group_h2h(data, [self.record()], self.reference)
         self.assertEqual(data['eadriatic_possible_pairs'], [])
-        data = {}
+        data = {'bettable_keys': [('EADRIATIC', 'david'), ('EADRIATIC', 'fox')]}
         attach_recent_group_h2h(data, [self.record()], self.reference)
         self.assertEqual(len(data['eadriatic_possible_pairs']), 1)
         attach_recent_group_h2h(data, [self.record()], self.reference + timedelta(hours=9))

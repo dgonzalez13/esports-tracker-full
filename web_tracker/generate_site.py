@@ -1508,9 +1508,16 @@ def attach_recent_group_h2h(data, records, reference_time, schedule=None, daily_
             }
 
     # Keep detected pairs separate from the user's configured groups.
-    inferred = infer_eadriatic_pairs(
-        new_statistics_records(records, set(tuple(k) for k in data.get('excluded_player_keys', []))),
-        reference_time, pair_fixtures, load_starts() if estimated_starts is None else estimated_starts) if not official_available else []
+    active = {key for league, key in data.get('bettable_keys', []) if league == 'EADRIATIC'}
+    inferred = []
+    if active and not official_available:
+        eligible = [
+            row for row in recent if row.get('league') == 'EADRIATIC'
+            and row.get('player_key') in active and row.get('rival_key') in active
+        ]
+        inferred = infer_eadriatic_pairs(
+            new_statistics_records(eligible, {tuple(k) for k in data.get('excluded_player_keys', [])}),
+            reference_time, pair_fixtures, load_starts() if estimated_starts is None else estimated_starts)
     data['eadriatic_possible_pairs'] = inferred
     supplemental = []
     known_rows = {
@@ -1635,7 +1642,7 @@ def render_eadriatic_possible_pairs(data):
             'encuentros, suponiendo que la serie continúe y que no falten resultados. '
             'No es un calendario confirmado: puede haber partidos ya jugados, cancelaciones '
             'o cambios de grupo. Horarios estimados: +75 min entre partidos, excepto del 2 al 3 (+90 min). Se necesita un inicio manual o una pauta no ambigua; el paso del tiempo no cuenta como resultado. Se evalúan estas parejas como '
-            'candidatos aunque no estén en los grupos configurados; se conservan los filtros estadísticos.</p>'
+            'candidatos solo si ambos jugadores están activos en tracked_players.txt y cumplen los filtros estadísticos.</p>'
             + (render_table(['Jugador', 'Rival', 'Registrados (8 h)', 'Posibles pendientes hasta 6',
                              'Último resultado (Madrid)', 'Horarios estimados pendientes (Madrid)', 'Estado'], rows, numeric_columns={2, 3})
                if rows else '<p>Calendario oficial disponible: se utilizan sus horarios.</p>' if data.get('eadriatic_calendar_available')
