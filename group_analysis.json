@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "analysis_scope": "historical TXT; h2h_alerts are operational JSONL-filtered",
-  "generated_at": "17/12/2026 03:50:23 CET",
+  "generated_at": "17/12/2026 03:55:50 CET",
   "league": "EADRIATIC",
   "files_count": 216,
   "data_from": "20260516",
@@ -613,7 +613,7 @@
         "Donatello",
         "Maverick"
       ],
-      "target_repr": "{'Logan', 'Luigi', 'Maverick', 'VanGogh', 'Donatello'}",
+      "target_repr": "{'Maverick', 'Donatello', 'VanGogh', 'Logan', 'Luigi'}",
       "h2h_keys": [
         "Maverick",
         "Donatello",
@@ -657,6 +657,21 @@
       ],
       "dominance": [
         {
+          "player": "Maverick",
+          "wins": 1,
+          "rivals": 3
+        },
+        {
+          "player": "Donatello",
+          "wins": 2,
+          "rivals": 4
+        },
+        {
+          "player": "VanGogh",
+          "wins": 0,
+          "rivals": 4
+        },
+        {
           "player": "Logan",
           "wins": 0,
           "rivals": 4
@@ -665,21 +680,6 @@
           "player": "Luigi",
           "wins": 1,
           "rivals": 3
-        },
-        {
-          "player": "Maverick",
-          "wins": 1,
-          "rivals": 3
-        },
-        {
-          "player": "VanGogh",
-          "wins": 0,
-          "rivals": 4
-        },
-        {
-          "player": "Donatello",
-          "wins": 2,
-          "rivals": 4
         }
       ],
       "h2h_ranking": [
@@ -1299,11 +1299,11 @@
         "Kai",
         "Juan"
       ],
-      "target_repr": "{'Spartan', 'Juan', 'Kai', 'William', 'Haidan'}",
+      "target_repr": "{'Kai', 'Haidan', 'William', 'Juan', 'Spartan'}",
       "h2h_keys": [
         "Kai",
-        "William",
         "Haidan",
+        "William",
         "Juan",
         "Spartan"
       ],
@@ -1376,18 +1376,13 @@
       ],
       "dominance": [
         {
-          "player": "Spartan",
-          "wins": 0,
-          "rivals": 3
-        },
-        {
-          "player": "Juan",
-          "wins": 0,
-          "rivals": 3
-        },
-        {
           "player": "Kai",
           "wins": 0,
+          "rivals": 4
+        },
+        {
+          "player": "Haidan",
+          "wins": 2,
           "rivals": 4
         },
         {
@@ -1396,9 +1391,14 @@
           "rivals": 4
         },
         {
-          "player": "Haidan",
-          "wins": 2,
-          "rivals": 4
+          "player": "Juan",
+          "wins": 0,
+          "rivals": 3
+        },
+        {
+          "player": "Spartan",
+          "wins": 0,
+          "rivals": 3
         }
       ],
       "h2h_ranking": [
@@ -2532,10 +2532,10 @@
             "Professor",
             "Punk"
           ],
-          "target_repr": "{'Amado', 'Delpiero', 'Viper', 'Professor', 'Punk'}",
+          "target_repr": "{'Viper', 'Professor', 'Punk', 'Delpiero', 'Amado'}",
           "h2h_keys": [
-            "Delpiero",
             "Professor",
+            "Delpiero",
             "Viper",
             "Amado",
             "Punk"
@@ -2602,7 +2602,7 @@
             {
               "position": 3,
               "player": "Amado",
-              "score": -60.18049765071802
+              "score": -60.180497650718024
             },
             {
               "position": 4,
@@ -2612,20 +2612,10 @@
             {
               "position": 5,
               "player": "Viper",
-              "score": -79.07801418439718
+              "score": -79.07801418439716
             }
           ],
           "dominance": [
-            {
-              "player": "Amado",
-              "wins": 0,
-              "rivals": 4
-            },
-            {
-              "player": "Delpiero",
-              "wins": 0,
-              "rivals": 4
-            },
             {
               "player": "Viper",
               "wins": 0,
@@ -2639,6 +2629,16 @@
             {
               "player": "Punk",
               "wins": 2,
+              "rivals": 4
+            },
+            {
+              "player": "Delpiero",
+              "wins": 0,
+              "rivals": 4
+            },
+            {
+              "player": "Amado",
+              "wins": 0,
               "rivals": 4
             }
           ],
@@ -3301,10 +3301,10 @@
             "Fox",
             "Rossi"
           ],
-          "target_repr": "{'Fox', 'Rossi', 'Banega', 'Tifosi', 'Jack'}",
+          "target_repr": "{'Banega', 'Tifosi', 'Fox', 'Rossi', 'Jack'}",
           "h2h_keys": [
-            "Rossi",
             "Tifosi",
+            "Rossi",
             "Banega",
             "Jack",
             "Fox"
@@ -3376,7 +3376,7 @@
             {
               "position": 4,
               "player": "Tifosi",
-              "score": -55.99999655188466
+              "score": -55.99999655188465
             },
             {
               "position": 5,
@@ -3386,22 +3386,22 @@
           ],
           "dominance": [
             {
-              "player": "Fox",
-              "wins": 0,
-              "rivals": 4
-            },
-            {
-              "player": "Rossi",
-              "wins": 0,
-              "rivals": 4
-            },
-            {
               "player": "Banega",
               "wins": 2,
               "rivals": 4
             },
             {
               "player": "Tifosi",
+              "wins": 0,
+              "rivals": 4
+            },
+            {
+              "player": "Fox",
+              "wins": 0,
+              "rivals": 4
+            },
+            {
+              "player": "Rossi",
               "wins": 0,
               "rivals": 4
             },
@@ -4675,7 +4675,7 @@
             "Donatello",
             "Maverick"
           ],
-          "target_repr": "{'Logan', 'Luigi', 'Maverick', 'VanGogh', 'Donatello'}",
+          "target_repr": "{'Maverick', 'Donatello', 'VanGogh', 'Logan', 'Luigi'}",
           "h2h_keys": [
             "Maverick",
             "Donatello",
@@ -4719,6 +4719,21 @@
           ],
           "dominance": [
             {
+              "player": "Maverick",
+              "wins": 1,
+              "rivals": 3
+            },
+            {
+              "player": "Donatello",
+              "wins": 2,
+              "rivals": 4
+            },
+            {
+              "player": "VanGogh",
+              "wins": 0,
+              "rivals": 4
+            },
+            {
               "player": "Logan",
               "wins": 0,
               "rivals": 4
@@ -4727,21 +4742,6 @@
               "player": "Luigi",
               "wins": 1,
               "rivals": 3
-            },
-            {
-              "player": "Maverick",
-              "wins": 1,
-              "rivals": 3
-            },
-            {
-              "player": "VanGogh",
-              "wins": 0,
-              "rivals": 4
-            },
-            {
-              "player": "Donatello",
-              "wins": 2,
-              "rivals": 4
             }
           ],
           "h2h_ranking": [
@@ -5361,11 +5361,11 @@
             "Kai",
             "Juan"
           ],
-          "target_repr": "{'Spartan', 'Juan', 'Kai', 'William', 'Haidan'}",
+          "target_repr": "{'Kai', 'Haidan', 'William', 'Juan', 'Spartan'}",
           "h2h_keys": [
             "Kai",
-            "William",
             "Haidan",
+            "William",
             "Juan",
             "Spartan"
           ],
@@ -5438,18 +5438,13 @@
           ],
           "dominance": [
             {
-              "player": "Spartan",
-              "wins": 0,
-              "rivals": 3
-            },
-            {
-              "player": "Juan",
-              "wins": 0,
-              "rivals": 3
-            },
-            {
               "player": "Kai",
               "wins": 0,
+              "rivals": 4
+            },
+            {
+              "player": "Haidan",
+              "wins": 2,
               "rivals": 4
             },
             {
@@ -5458,9 +5453,14 @@
               "rivals": 4
             },
             {
-              "player": "Haidan",
-              "wins": 2,
-              "rivals": 4
+              "player": "Juan",
+              "wins": 0,
+              "rivals": 3
+            },
+            {
+              "player": "Spartan",
+              "wins": 0,
+              "rivals": 3
             }
           ],
           "h2h_ranking": [
