@@ -7,7 +7,7 @@ import uuid
 import warnings
 
 from eadriatic_leagues import parse_history_records
-from gtleagues_api import build_history_records
+from gtleagues_api import build_history_records, process, update_gt_history
 from match_history import (
     MatchHistoryError,
     load_records,
@@ -60,6 +60,7 @@ def record(match="gt:1", player="Álex", rival="João", home_away="home", result
 def gt_match(match_id="123", home_score=2, away_score=1, kickoff="2026-07-14T10:00:15Z"):
     return {
         "id": match_id,
+        "status": 3,
         "kickoff": kickoff,
         "participants": [
             {"side": "home", "participant": {"player": {"nickname": " Álex "}}},
@@ -161,6 +162,22 @@ class MatchHistoryStoreTests(unittest.TestCase):
 
 
 class GTAdapterTests(unittest.TestCase):
+    def test_only_final_scores_enter_stats_and_history(self):
+        for status in (None, 0, 1, 2, 4, 5, 6):
+            match = dict(gt_match(), status=status)
+            self.assertEqual(build_history_records([match], "gt_api:test"), [])
+            self.assertEqual(process([match]), {})
+
+    def test_final_repairs_both_perspectives_without_duplicates(self):
+        with workspace_tempdir() as folder:
+            path = Path(folder) / "history.jsonl"
+            old = build_history_records([gt_match("601044", 1, 0)], "gt_api:test")
+            write_records_atomic(path, old)
+            finals = build_history_records([gt_match("601044", 1, 2)], "gt_api:test")
+            update_gt_history(path, finals)
+            update_gt_history(path, finals)
+            self.assertEqual(load_records(path), merge_records([], finals))
+
     def test_home_win_away_win_and_draw(self):
         home_win = build_history_records([gt_match()], "gt_api:test")
         away_win = build_history_records([gt_match("124", 0, 1)], "gt_api:test")

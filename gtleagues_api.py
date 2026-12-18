@@ -14,7 +14,8 @@ from match_history import (
     name_key,
     perspective_id,
     result_pair,
-    update_history,
+    load_records,
+    write_records_atomic,
     validate_perspective_pair,
 )
 
@@ -111,7 +112,7 @@ def build_history_records(matches, source_file):
     seen_ids = set()
 
     for match in matches:
-        if match.get('status') == 4:
+        if match.get('status') != 3:
             continue
         try:
             native_value = match["id"]
@@ -231,7 +232,7 @@ def process(matches):
     matches.sort(key=lambda x: x["kickoff"])
 
     for m in matches:
-        if m.get('status') == 4:
+        if m.get('status') != 3:
             continue
         try:
             home = next(p for p in m["participants"] if p["side"] == "home")
@@ -373,6 +374,19 @@ def save_txt(df, vs_text, date):
 # -------------------------
 # MAIN
 # -------------------------
+def update_gt_history(path, finals):
+    """Repair provisional scores stored by earlier imports, preserving other fields."""
+    existing = load_records(path)
+    confirmed = {r["perspective_id"]: r for r in finals}
+    for row in existing:
+        final = confirmed.get(row["perspective_id"])
+        if final and all(row.get(k) == final[k] for k in (
+                "league", "source_type", "timestamp_utc", "home_away", "rival_key")):
+            for field in ("home_score", "away_score", "result"):
+                row[field] = final[field]
+    write_records_atomic(path, [*existing, *finals])
+
+
 def process_date(date, show_results=False):
 
     print(f"\nDescargando partidos de {date.date()}...")
@@ -385,7 +399,7 @@ def process_date(date, show_results=False):
         matches,
         source_file=f"gt_api:{date.strftime('%Y-%m-%d')}",
     )
-    update_history(MATCH_HISTORY_FILE, history_records)
+    update_gt_history(MATCH_HISTORY_FILE, history_records)
     print(f"Perspectivas guardadas en historial: {len(history_records)}")
 
     stats = process(matches)
