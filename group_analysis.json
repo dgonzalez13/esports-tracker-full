@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "analysis_scope": "historical TXT; h2h_alerts are operational JSONL-filtered",
-  "generated_at": "18/12/2026 11:45:00 CET",
+  "generated_at": "18/12/2026 11:54:13 CET",
   "league": "EADRIATIC",
   "files_count": 217,
   "data_from": "20260516",
@@ -648,7 +648,7 @@
         "Donatello",
         "Gabriel"
       ],
-      "target_repr": "{'Cezar', 'Cleo', 'Gabriel', 'Donatello', 'Leonardo'}",
+      "target_repr": "{'Gabriel', 'Leonardo', 'Cleo', 'Cezar', 'Donatello'}",
       "h2h_keys": [
         "Cleo",
         "Donatello",
@@ -718,12 +718,12 @@
         {
           "position": 3,
           "player": "Donatello",
-          "score": -42.67821699530691
+          "score": -42.67821699530692
         },
         {
           "position": 4,
           "player": "Leonardo",
-          "score": -46.97795827833575
+          "score": -46.977958278335755
         },
         {
           "position": 5,
@@ -733,8 +733,13 @@
       ],
       "dominance": [
         {
-          "player": "Cezar",
-          "wins": 0,
+          "player": "Gabriel",
+          "wins": 4,
+          "rivals": 4
+        },
+        {
+          "player": "Leonardo",
+          "wins": 1,
           "rivals": 4
         },
         {
@@ -743,17 +748,12 @@
           "rivals": 4
         },
         {
-          "player": "Gabriel",
-          "wins": 4,
+          "player": "Cezar",
+          "wins": 0,
           "rivals": 4
         },
         {
           "player": "Donatello",
-          "wins": 1,
-          "rivals": 4
-        },
-        {
-          "player": "Leonardo",
           "wins": 1,
           "rivals": 4
         }
@@ -1417,10 +1417,10 @@
         "Spartan",
         "Pascal"
       ],
-      "target_repr": "{'Pascal', 'Haidan', 'VanGogh', 'Spartan', 'Alexander'}",
+      "target_repr": "{'Pascal', 'Alexander', 'Spartan', 'VanGogh', 'Haidan'}",
       "h2h_keys": [
-        "Haidan",
         "Alexander",
+        "Haidan",
         "VanGogh",
         "Pascal",
         "Spartan"
@@ -1484,7 +1484,7 @@
         {
           "position": 4,
           "player": "Haidan",
-          "score": -60.51533907825153
+          "score": -60.515339078251536
         },
         {
           "position": 5,
@@ -1499,13 +1499,8 @@
           "rivals": 4
         },
         {
-          "player": "Haidan",
-          "wins": 1,
-          "rivals": 4
-        },
-        {
-          "player": "VanGogh",
-          "wins": 0,
+          "player": "Alexander",
+          "wins": 2,
           "rivals": 4
         },
         {
@@ -1514,8 +1509,13 @@
           "rivals": 4
         },
         {
-          "player": "Alexander",
-          "wins": 2,
+          "player": "VanGogh",
+          "wins": 0,
+          "rivals": 4
+        },
+        {
+          "player": "Haidan",
+          "wins": 1,
           "rivals": 4
         }
       ],
@@ -2688,28 +2688,28 @@
           "rival": "Fernando",
           "W": 3,
           "D": 0,
-          "L": 1,
-          "matches": 4,
-          "win_pct": 75.0,
+          "L": 2,
+          "matches": 5,
+          "win_pct": 60.0,
           "draw_pct": 0.0,
-          "loss_pct": 25.0,
-          "seq": "VDVV",
-          "last5": "VDVV",
-          "last10": "VDVV",
-          "stk_win": 2,
-          "stk_lose": 2,
+          "loss_pct": 40.0,
+          "seq": "VDVVD",
+          "last5": "VDVVD",
+          "last10": "VDVVD",
+          "stk_win": 0,
+          "stk_lose": 0,
           "signal": "STRONG",
           "confidence": "LOW SAMPLE",
           "low_sample": true,
           "recent_window": 20,
-          "recent_available": 4,
-          "recent_sequence": "VDVV",
+          "recent_available": 5,
+          "recent_sequence": "VDVVD",
           "recent_wins": 3,
           "recent_draws": 0,
-          "recent_losses": 1,
-          "recent_win_pct": 75.0,
+          "recent_losses": 2,
+          "recent_win_pct": 60.0,
           "recent_draw_pct": 0.0,
-          "recent_loss_pct": 25.0,
+          "recent_loss_pct": 40.0,
           "recent_win_pct_delta": 0.0,
           "recent_trend": "STABLE",
           "recent_sample_status": "LOW_SAMPLE",
@@ -2761,10 +2761,10 @@
             "Lost",
             "Slap"
           ],
-          "target_repr": "{'Monk', 'Lost', 'Thunder', 'Penn', 'Slap'}",
+          "target_repr": "{'Penn', 'Monk', 'Lost', 'Slap', 'Thunder'}",
           "h2h_keys": [
-            "Lost",
             "Penn",
+            "Lost",
             "Thunder",
             "Monk",
             "Slap"
@@ -2887,6 +2887,11 @@
           ],
           "dominance": [
             {
+              "player": "Penn",
+              "wins": 0,
+              "rivals": 4
+            },
+            {
               "player": "Monk",
               "wins": 0,
               "rivals": 4
@@ -2897,18 +2902,13 @@
               "rivals": 4
             },
             {
-              "player": "Thunder",
-              "wins": 4,
-              "rivals": 4
-            },
-            {
-              "player": "Penn",
-              "wins": 0,
-              "rivals": 4
-            },
-            {
               "player": "Slap",
               "wins": 0,
+              "rivals": 4
+            },
+            {
+              "player": "Thunder",
+              "wins": 4,
               "rivals": 4
             }
           ],
@@ -3571,12 +3571,12 @@
             "Bruno",
             "Jose"
           ],
-          "target_repr": "{'Jose', 'Bruno', 'Habibi', 'Eminem', 'Fernando'}",
+          "target_repr": "{'Eminem', 'Jose', 'Bruno', 'Habibi', 'Fernando'}",
           "h2h_keys": [
             "Jose",
             "Bruno",
-            "Habibi",
             "Eminem",
+            "Habibi",
             "Fernando"
           ],
           "coincidencias_5": 1,
@@ -3603,19 +3603,19 @@
             },
             {
               "player": "Fernando",
-              "W": 4,
+              "W": 5,
               "D": 5,
               "L": 8,
-              "win_pct": 23.52941176470588,
-              "loss_pct": 47.05882352941176
+              "win_pct": 27.77777777777778,
+              "loss_pct": 44.44444444444444
             },
             {
               "player": "Habibi",
               "W": 12,
               "D": 1,
-              "L": 4,
-              "win_pct": 70.58823529411765,
-              "loss_pct": 23.52941176470588
+              "L": 5,
+              "win_pct": 66.66666666666666,
+              "loss_pct": 27.77777777777778
             },
             {
               "player": "Jose",
@@ -3631,7 +3631,7 @@
             {
               "position": 1,
               "player": "Habibi",
-              "score": 43.415159345391906
+              "score": 28.415159345391906
             },
             {
               "position": 2,
@@ -3645,16 +3645,21 @@
             },
             {
               "position": 4,
-              "player": "Bruno",
-              "score": -61.83957820038326
+              "player": "Fernando",
+              "score": -56.804597701149426
             },
             {
               "position": 5,
-              "player": "Fernando",
-              "score": -71.80459770114942
+              "player": "Bruno",
+              "score": -61.83957820038326
             }
           ],
           "dominance": [
+            {
+              "player": "Eminem",
+              "wins": 0,
+              "rivals": 4
+            },
             {
               "player": "Jose",
               "wins": 0,
@@ -3668,11 +3673,6 @@
             {
               "player": "Habibi",
               "wins": 2,
-              "rivals": 4
-            },
-            {
-              "player": "Eminem",
-              "wins": 0,
               "rivals": 4
             },
             {
@@ -3696,9 +3696,9 @@
             },
             {
               "player": "Fernando",
-              "score": 39.569313593539704,
-              "matches": 743,
-              "weighted_score": 29400.0
+              "score": 39.6505376344086,
+              "matches": 744,
+              "weighted_score": 29500.0
             },
             {
               "player": "Jose",
@@ -3708,8 +3708,8 @@
             },
             {
               "player": "Habibi",
-              "score": 43.28767123287671,
-              "matches": 365,
+              "score": 43.169398907103826,
+              "matches": 366,
               "weighted_score": 15800.0
             }
           ],
@@ -3931,9 +3931,9 @@
                 },
                 {
                   "rival": "Habibi",
-                  "win_pct": 25.0,
-                  "loss_pct": 75.0,
-                  "matches": 4
+                  "win_pct": 40.0,
+                  "loss_pct": 60.0,
+                  "matches": 5
                 },
                 {
                   "rival": "Jose",
@@ -3960,9 +3960,9 @@
                 },
                 {
                   "rival": "Fernando",
-                  "win_pct": 75.0,
-                  "loss_pct": 25.0,
-                  "matches": 4
+                  "win_pct": 60.0,
+                  "loss_pct": 40.0,
+                  "matches": 5
                 },
                 {
                   "rival": "Jose",
@@ -4168,18 +4168,18 @@
                 },
                 {
                   "rival": "Habibi",
-                  "W": 1,
+                  "W": 2,
                   "D": 0,
                   "L": 3,
-                  "matches": 4,
-                  "win_pct": 25.0,
+                  "matches": 5,
+                  "win_pct": 40.0,
                   "draw_pct": 0.0,
-                  "loss_pct": 75.0,
-                  "seq": "DVDD",
-                  "last5": "DVDD",
-                  "last10": "DVDD",
-                  "stk_win": 0,
-                  "stk_lose": 0
+                  "loss_pct": 60.0,
+                  "seq": "DVDDV",
+                  "last5": "DVDDV",
+                  "last10": "DVDDV",
+                  "stk_win": 1,
+                  "stk_lose": 1
                 },
                 {
                   "rival": "Jose",
@@ -4235,16 +4235,16 @@
                   "rival": "Fernando",
                   "W": 3,
                   "D": 0,
-                  "L": 1,
-                  "matches": 4,
-                  "win_pct": 75.0,
+                  "L": 2,
+                  "matches": 5,
+                  "win_pct": 60.0,
                   "draw_pct": 0.0,
-                  "loss_pct": 25.0,
-                  "seq": "VDVV",
-                  "last5": "VDVV",
-                  "last10": "VDVV",
-                  "stk_win": 2,
-                  "stk_lose": 2
+                  "loss_pct": 40.0,
+                  "seq": "VDVVD",
+                  "last5": "VDVVD",
+                  "last10": "VDVVD",
+                  "stk_win": 0,
+                  "stk_lose": 0
                 },
                 {
                   "rival": "Jose",
@@ -4980,7 +4980,7 @@
             "Donatello",
             "Gabriel"
           ],
-          "target_repr": "{'Cezar', 'Cleo', 'Gabriel', 'Donatello', 'Leonardo'}",
+          "target_repr": "{'Gabriel', 'Leonardo', 'Cleo', 'Cezar', 'Donatello'}",
           "h2h_keys": [
             "Cleo",
             "Donatello",
@@ -5050,12 +5050,12 @@
             {
               "position": 3,
               "player": "Donatello",
-              "score": -42.67821699530691
+              "score": -42.67821699530692
             },
             {
               "position": 4,
               "player": "Leonardo",
-              "score": -46.97795827833575
+              "score": -46.977958278335755
             },
             {
               "position": 5,
@@ -5065,8 +5065,13 @@
           ],
           "dominance": [
             {
-              "player": "Cezar",
-              "wins": 0,
+              "player": "Gabriel",
+              "wins": 4,
+              "rivals": 4
+            },
+            {
+              "player": "Leonardo",
+              "wins": 1,
               "rivals": 4
             },
             {
@@ -5075,17 +5080,12 @@
               "rivals": 4
             },
             {
-              "player": "Gabriel",
-              "wins": 4,
+              "player": "Cezar",
+              "wins": 0,
               "rivals": 4
             },
             {
               "player": "Donatello",
-              "wins": 1,
-              "rivals": 4
-            },
-            {
-              "player": "Leonardo",
               "wins": 1,
               "rivals": 4
             }
@@ -5749,10 +5749,10 @@
             "Spartan",
             "Pascal"
           ],
-          "target_repr": "{'Pascal', 'Haidan', 'VanGogh', 'Spartan', 'Alexander'}",
+          "target_repr": "{'Pascal', 'Alexander', 'Spartan', 'VanGogh', 'Haidan'}",
           "h2h_keys": [
-            "Haidan",
             "Alexander",
+            "Haidan",
             "VanGogh",
             "Pascal",
             "Spartan"
@@ -5816,7 +5816,7 @@
             {
               "position": 4,
               "player": "Haidan",
-              "score": -60.51533907825153
+              "score": -60.515339078251536
             },
             {
               "position": 5,
@@ -5831,13 +5831,8 @@
               "rivals": 4
             },
             {
-              "player": "Haidan",
-              "wins": 1,
-              "rivals": 4
-            },
-            {
-              "player": "VanGogh",
-              "wins": 0,
+              "player": "Alexander",
+              "wins": 2,
               "rivals": 4
             },
             {
@@ -5846,8 +5841,13 @@
               "rivals": 4
             },
             {
-              "player": "Alexander",
-              "wins": 2,
+              "player": "VanGogh",
+              "wins": 0,
+              "rivals": 4
+            },
+            {
+              "player": "Haidan",
+              "wins": 1,
               "rivals": 4
             }
           ],
