@@ -8,8 +8,8 @@ import time
 
 import requests
 
-from eadriatic_leagues import (MATCH_HISTORY_FILE, EADRIATIC_HEADERS, EADRIATIC_URL,
-                               build_df, request_day, parse_history_records, process, save_txt)
+from eadriatic_leagues import (MATCH_HISTORY_FILE, EADRIATIC_HEADERS,
+                               build_df, request_day, season_pages, select_season, calendar_dates, parse_history_records, process, save_txt)
 from eadriatic_saved_results import MADRID, event_records
 from match_history import (clean_name, load_records, merge_records, name_key,
                            validate_perspective_pair, write_records_atomic)
@@ -146,20 +146,21 @@ def api_day(day, token, get=requests.get):
 def official(days):
     with requests.Session() as session:
         session.headers.update(EADRIATIC_HEADERS)
-        response = session.get(EADRIATIC_URL, timeout=30)
-        response.raise_for_status()
-        html = response.text
-        for day in sorted(days, reverse=True):
-            for attempt in range(5 if day >= datetime.now(MADRID).date()-DAY else 3):
-                time.sleep(1)
-                html = request_day(session, html, day, fresh=attempt > 0)
-                rows = parse_history_records(html, 'leaguerepublic:' + str(day))
-                valid = [r for r in rows if local_day(r) == day]
-                if valid:
-                    yield from valid
-                    break
-            else:
-                print('No results returned for', day)
+        for html, matching, season in season_pages(session, days):
+            for day in sorted(matching, reverse=True):
+                for attempt in range(3):
+                    time.sleep(1)
+                    if season and (attempt or day not in calendar_dates(html)):
+                        html = select_season(session, season) or html
+                    html = request_day(session, html, day)
+                    rows = parse_history_records(html, 'leaguerepublic:' + str(day))
+                    valid = [r for r in rows if local_day(r) == day]
+                    if valid:
+                        print(day, len(valid)//2, "matches")
+                        yield from valid
+                        break
+                else:
+                    print('No results returned for', day)
 
 
 def select_new(existing, candidates):
@@ -233,7 +234,7 @@ def run():
     else:
         raise ValueError('Fuente desconocida')
     if source == 'official' and not rows:
-        raise ValueError('LeagueRepublic returned no matching dates. No changes.')
+        raise ValueError(f'LeagueRepublic no devolvio resultados entre {start} y {end}. Sin cambios.')
     existing = load_records(MATCH_HISTORY_FILE)
     added, conflicts = select_new(existing, rows)
     merged = merge_records(existing, added) if added else existing
@@ -245,6 +246,8 @@ def run():
         rebuild(merged, days, MATCH_HISTORY_FILE.parent)
     if source in ('official', 'betsapi'):
         report['no_source_results'] = sorted(map(str, days - {local_day(r) for r in rows}))
+        if report['no_source_results']:
+            print('::warning::Fechas sin resultados en la fuente: ' + ', '.join(report['no_source_results']))
     output = json.dumps(report, ensure_ascii=False, indent=2)
     print(output)
     if os.getenv('GITHUB_STEP_SUMMARY'):

@@ -40,34 +40,89 @@ def calendar_form(html):
     return {x["name"]: x.get("value", "") for x in form.select("input[type=hidden][name]")}
 
 
-def request_day(session, html, day, *, fresh=False):
-    data = {} if fresh else calendar_form(html)
+def request_day(session, html, day):
+    data = calendar_form(html)
     data["leaguePageContent.imhpc.filterDateCode"] = day.strftime("year%Y_month%m_day%d")
-    # A cached session can remain pinned to an earlier match hub.
-    post = requests.post if fresh else session.post
-    response = post(EADRIATIC_URL, data=data, timeout=30,
-                    headers={**EADRIATIC_HEADERS, "Cache-Control": "no-cache"})
+    response = session.post(EADRIATIC_URL, data=data, timeout=30,
+                            headers={"Cache-Control": "no-cache"})
     response.raise_for_status()
     return response.text
 
 
+def calendar_dates(html):
+    soup = BeautifulSoup(html, "html.parser")
+    return {datetime.strptime(b["value"], "year%Y_month%m_day%d").date()
+            for b in soup.select("form.match-hub-league-home-form button[value^=year]")
+            if re.fullmatch(r"year\d{4}_month\d{2}_day\d{2}", b["value"])}
+
+
+SEASON_FIELD = "leaguePageContent.imhpc.filterOuterSeasonID"
+SEASON_MENU = f'form[action="/index-set.html"] select[name="{SEASON_FIELD}"]'
+
+
+def select_season(session, value):
+    for _ in range(3):
+        time.sleep(1)
+        response = session.post(EADRIATIC_URL.replace("/index.html", "/index-set.html"),
+                                data={SEASON_FIELD: value}, timeout=30)
+        response.raise_for_status()
+        active = BeautifulSoup(response.text, "html.parser").select_one(SEASON_MENU + " option[selected]")
+        if active and active.get("value") == value:
+            return response.text
+    return None
+
+
+def season_pages(session, days):
+    """Select the actual season via the public form, retaining its session for date changes."""
+    response = session.get(EADRIATIC_URL, timeout=30)
+    response.raise_for_status()
+    html = response.text
+    menu = BeautifulSoup(html, "html.parser").select_one(SEASON_MENU)
+    if not menu:
+        yield html, days, None
+        return
+    selected = menu.select_one("option[selected]")
+    current = selected.get("value") if selected else None
+    options = [o for o in menu.select("option[value]") if o["value"].isdigit()]
+    pending = set(days)
+    for option in reversed(options):
+        if not pending:
+            break
+        if current != option["value"]:
+            html = select_season(session, option["value"])
+            if not html:
+                current = None
+                print("Season selection not confirmed:", option.get_text(strip=True))
+                continue
+            current = option["value"]
+        available = calendar_dates(html)
+        if not available:
+            continue
+        matching = pending & available
+        print("LeagueRepublic:", option.get_text(strip=True), min(available), max(available))
+        if matching:
+            yield html, matching, current
+            # The first day can also contain matches from the previous season.
+            pending -= matching - {min(available)}
+        if pending and min(pending) > max(available):
+            break
+
+
 def fetch_eadriatic_html():
-    """The landing page can be frozen. Ask for the actual Madrid date."""
+    """Only return a match hub that contains today's Madrid kickoffs."""
     today = datetime.now(ZoneInfo("Europe/Madrid")).date()
     with requests.Session() as session:
         session.headers.update(EADRIATIC_HEADERS)
-        response = session.get(EADRIATIC_URL, timeout=30)
-        response.raise_for_status()
-        html = response.text
-        for attempt in range(6):
-            rows = parse_history_records(html, "calendar_check", include_scheduled=True)
-            dates = {row["timestamp"][:10] for row in rows}
-            if str(today) in dates:
-                return html
-            if attempt < 5:
+        for html, _, season in season_pages(session, {today}):
+            for attempt in range(3):
                 if attempt:
-                    time.sleep(min(attempt, 2))
-                html = request_day(session, html, today, fresh=attempt > 0)
+                    time.sleep(1)
+                    if season and today not in calendar_dates(html):
+                        html = select_season(session, season) or html
+                    html = request_day(session, html, today)
+                rows = parse_history_records(html, "calendar_check", include_scheduled=True)
+                if any(row["timestamp"][:10] == str(today) for row in rows):
+                    return html
         raise ValueError(f"LeagueRepublic did not return {today}, refusing stale page")
 
 

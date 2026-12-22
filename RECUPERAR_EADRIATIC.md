@@ -15,7 +15,9 @@ El resumen de Actions muestra los partidos recibidos, nuevos y totales por día.
 
 El 22 de diciembre de 2026 se incorporaron 972 partidos con marcador oficial. Los 48 cruces de los días 16, 17 y 21 con Beckham en LeagueRepublic y Spiderman en la importación previa se mantienen con el nombre anterior, sin contar dos veces el mismo enfrentamiento. El rival, el minuto y el signo del resultado coinciden en los 48 casos. No se ha establecido una equivalencia general entre los dos nombres.
 
-El 28 de junio, el 2 y 3 de julio y del 15 al 19 de julio siguen sin detalle individual. Los resúmenes anteriores se conservan. La ausencia de resultados en el formulario no demuestra que no hubiera partidos.
+La portada sigue mostrando FC27 SEASON 1. El recolector selecciona la temporada que ofrece cada fecha y mantiene la sesión para cambiar de jornada. Los días de transición se revisan en ambas temporadas. Si falla una ejecución anterior a esta mejora, inicia una nueva desde main con Run workflow.
+
+En una segunda consulta del 22 de diciembre se recuperaron 2.696 partidos oficiales del 28 de junio, el 2 y 3 de julio y del 15 al 19 de julio. Se reconstruyeron los TXT con los partidos fechados y se conservaron los ocho resúmenes anteriores en `eadriatic/previous_summaries/2026-12-22/`. El 2 de julio se obtuvieron 356 resultados, sin suponer que la jornada estuviera completa.
 
 ## Almacenamiento mensual
 
