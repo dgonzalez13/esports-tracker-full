@@ -297,6 +297,7 @@ def render_page(data, current_streaks, current_streaks_v2=None, schedule=None):
         <h1>Group Analysis Dashboard</h1>
     </div>
     <div class="header-meta">
+        <a class="badge" href="eadriatic-historico.html">Histórico y nombres EADRIATIC</a>
         <a class="badge" href="eadriatic.html">Recuperar EADRIATIC</a>
         {metadata_badge("EADRIATIC · Último inicio con resultado (Madrid)", data.get("last_eadriatic", "Sin datos"))}
         {metadata_badge("Schema", data.get("schema_version", "-"))}

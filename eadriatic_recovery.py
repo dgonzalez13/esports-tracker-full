@@ -25,10 +25,12 @@ def local_day(row):
 
 def txt_counts(path):
     counts = Counter()
-    for line in path.read_text(encoding='utf-8').splitlines()[3:]:
+    lines = path.read_text(encoding='utf-8').splitlines()
+    has_streak = 'stk' in lines[2].split()
+    for line in lines[3:]:
         if not line.strip():
             break
-        player, wins, draws, losses, played, _, seq = line.rsplit(None, 6)
+        player, wins, draws, losses, played, *_, seq = line.rsplit(None, 6 if has_streak else 5)
         if int(played) != len(seq):
             raise ValueError('TXT inválido: ' + path.name)
         for key, n in zip('VED', (wins, draws, losses)):

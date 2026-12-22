@@ -3,6 +3,12 @@ name: Update Tracked Players
 on:
   workflow_dispatch:
     inputs:
+      league:
+        description: "Liga que quieres actualizar (ALL mantiene el funcionamiento habitual)"
+        required: true
+        default: ALL
+        type: choice
+        options: [ALL, EADRIATIC, GT]
       eadriatic_group_1:
         description: "EADRIATIC group 1: C=current, N=next"
         required: true
@@ -51,6 +57,7 @@ jobs:
       - name: Update tracked players
         run: >-
           python update_tracked_players.py
+          --league "${{ inputs.league }}"
           --eadriatic-group-1 "${{ inputs.eadriatic_group_1 }}"
           --eadriatic-group-2 "${{ inputs.eadriatic_group_2 }}"
           --gt-group-1 "${{ inputs.gt_group_1 }}"

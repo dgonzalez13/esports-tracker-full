@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
 
+from eadriatic_names import normalize_row
 from monthly_history import backup_history
 from match_history import (
     SCHEMA_VERSION, MatchHistoryError, clean_name, name_key, perspective_id,
@@ -119,6 +120,7 @@ def event_records(event_id, stamp, names, team_names, home, away, source_file, u
             data_quality='complete', player_team=team_names[index],
             rival_team=team_names[1-index],
         ))
+    pair = [normalize_row(r) for r in pair]
     validate_perspective_pair(pair)
     return pair
 
@@ -149,12 +151,25 @@ def reconcile_saved_sources(records):
     """
     if not any(r.get('source_type') == SOURCE_TYPE for r in records):
         return records
+    # A verified event-specific name correction must survive later imports
+    # of the same saved page without becoming a global nickname substitution.
+    mapped = {alias['match_id']: alias
+              for row in records if row.get('source_type') == 'eadriatic_html'
+              for alias in row.get('alternate_sources', [])
+              if alias.get('verified_name_mapping') and alias.get('home_away') == 'home'}
     groups = defaultdict(list)
     by_id = {}
     by_pair = defaultdict(list)
     for row in records:
         validate_record(row)
         key = result_key(row)
+        if row['source_type'] == SOURCE_TYPE and row['match_id'] in mapped:
+            prior = mapped[row['match_id']]
+            if (any(row[f] != prior[f] for f in ('home_score', 'away_score'))
+                    or datetime.fromisoformat(prior['timestamp_utc']) != key[1]
+                    or {row['player_key'], row['rival_key']} != {prior['player_key'], prior['rival_key']}):
+                raise MatchHistoryError(f"Conflicting mapped event {row['match_id']}")
+            continue
         if row['source_type'] == SOURCE_TYPE:
             identity = (key, row['home_away'], row['home_score'], row['away_score'])
             previous = by_id.setdefault(row['perspective_id'], identity)

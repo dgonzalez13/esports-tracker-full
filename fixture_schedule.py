@@ -88,6 +88,8 @@ def refresh_schedule(path=SCHEDULE_PATH, reference=None):
             fields = ("league", "match_id", "player", "player_key", "rival", "rival_key",
                       "timestamp_utc", "result", "fixture_status", "player_team", "rival_team",
                       "player_team_id", "rival_team_id")
+            if league == 'EADRIATIC':
+                fields += ('round',)
             sources[league] = {"updated_at": stamp, "records": [
                 {key: row.get(key) for key in fields} for row in collect()]}
             print(f'{league}: {len(sources[league]["records"])} calendar perspectives')

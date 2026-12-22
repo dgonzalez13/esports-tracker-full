@@ -8,10 +8,58 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from update_tracked_players import (
-    FixtureGroup, parse_eadriatic_fixture_groups, parse_gt_fixture_groups,
+    FixtureGroup, parse_eadriatic_fixture_groups, parse_gt_fixture_groups, fetch_eadriatic_groups, calendar_groups,
     gt_target_start, rewrite_tracked_players, select_gt_group, select_stream_group,
     fetch_gt_groups, update_groups,
 )
+
+
+class EadriaticCalendarTests(unittest.TestCase):
+    def setUp(self):
+        self.ref = datetime(2026, 12, 21, 13, 20, tzinfo=ZoneInfo('Europe/Madrid'))
+        rows = []
+        for number, hhmm in enumerate(('12:15', '12:35', '15:00', '15:20'), 89):
+            for i in range(5):
+                rows.append(dict(round=f'FC27 R{number}', player=f'P{number}-{i}',
+                                 rival=f'P{number}-{(i+1)%5}', timestamp_utc=f'2026-12-21T{hhmm}:00+01:00'))
+        self.source = dict(updated_at=self.ref.isoformat(), records=rows)
+        self.payload = {'sources': {'EADRIATIC': self.source}}
+
+    @patch('update_tracked_players.update_groups', return_value={})
+    def test_select_just_eadriatic(self, update):
+        from update_tracked_players import main
+        main(['--league', 'EADRIATIC', '--gt-group-1', 'C', '--gt-group-2', 'C',
+              '--eadriatic-group-1', 'C', '--eadriatic-group-2', 'N'])
+        self.assertEqual(update.call_args.args[0], {('EADRIATIC', 1): 'C', ('EADRIATIC', 2): 'N'})
+
+    @patch('update_tracked_players.fetch_eadriatic_html')
+    def test_calendar_refresh_reused_without_requesting_home_again(self, fetch):
+        path = Mock()
+        path.read_text.return_value = json.dumps(self.payload)
+        groups = fetch_eadriatic_groups(self.ref, path)
+        fetch.assert_not_called()
+        for index in (1, 2):
+            for mode, num in [('C', 88 + index), ('N', 90 + index)]:
+                self.assertEqual(select_stream_group(groups, index, mode, self.ref).source_id,
+                                 f'eadriatic:FC27 R{num}')
+
+    @patch('update_tracked_players.fetch_eadriatic_html', side_effect=ValueError('stale home'))
+    def test_stale_home_falls_back_to_today_only(self, fetch):
+        path = Mock()
+        self.source['error'] = 'stale'
+        path.read_text.return_value = json.dumps(self.payload)
+        self.assertEqual(len(fetch_eadriatic_groups(self.ref, path)), 4)
+        self.source['updated_at'] = '2026-12-16T10:00:00Z'
+        path.read_text.return_value = json.dumps(self.payload)
+        with self.assertRaises(RuntimeError):
+            fetch_eadriatic_groups(self.ref, path)
+
+    def test_wrong_date_and_incomplete_schedule_are_not_used(self):
+        self.source['records'] = self.source['records'][2:]
+        self.assertEqual(calendar_groups(self.payload, self.ref), [])
+        for r in self.source['records']:
+            r['timestamp_utc'] = '2026-12-16T10:00:00Z'
+        self.assertEqual(calendar_groups(self.payload, self.ref), [])
 
 
 class StreamSelectionTests(unittest.TestCase):

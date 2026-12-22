@@ -46,6 +46,9 @@ def parse_tracked_player_line(line: str) -> TrackedPlayerEntry | None:
     excluded = player.endswith("*")
     if excluded:
         player = player[:-1].strip()
+    if league == 'EADRIATIC' and player:
+        from eadriatic_names import display_name
+        player = display_name(player)
     if not league:
         raise ValueError("tracked player league must not be empty")
     if not player:

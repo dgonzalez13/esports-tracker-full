@@ -9,11 +9,19 @@ En Chrome para Android abre [Recuperar EADRIATIC](https://github.com/dgonzalez13
 - **mobile** acepta el lote del marcador de Chrome disponible en [la página auxiliar](docs/eadriatic.html). Solo lee la tabla que ya has abierto. Mantén el mismo dominio mientras acumulas páginas. El lote se guarda en el almacenamiento local de ese dominio hasta que lo borres. Pega solo resultados, nunca claves ni cookies.
 - **betsapi** es opcional y requiere configurar BETSAPI_TOKEN como secreto de Actions. Consulta la liga 33440, recorre las páginas por día UTC y filtra por hora de Madrid. No se ha comprobado la cobertura comercial. Prueba una fecha conocida sin aplicar antes de importar.
 
+## Actualizar los grupos
+
+En Update Tracked Players, ALL conserva la selección habitual. Elige EADRIATIC para actualizar solo sus dos grupos aunque no responda GT. Se reutilizan las rondas del calendario de Madrid del propio día. Si la consulta falla se permite el calendario anterior solo si es del mismo día, con cinco jugadores por ronda. No se sustituye un grupo actual por uno de hace más de tres horas. Si no se puede validar la selección se conserva el archivo.
+
+## Identidad de los jugadores
+
+El [informe de revisión](docs/eadriatic-historico.html) cubre el 16 de mayo al 21 de diciembre de 2026. Para las erratas y variantes de escritura se usa eadriatic_names.py solo en esta liga. Cada evento importado con nombre distinto se vinculó al oficial por hora, rival, equipos y marcador. El historial conserva la fuente anterior en alternate_sources. No hay un cambio global de Spiderman ni Michael. Los 25 partidos que figuraban con dos identificadores se cuentan una vez.
+
 ## Comprobaciones
 
 El resumen de Actions muestra los partidos recibidos, nuevos y totales por día. Los conflictos se indican por ID. No se deduce el resultado a partir de una estadística. Se conservan los datos existentes ante un cambio de nombre o marcador, o un horario ambiguo. Los resultados incluyen a todos los participantes, con independencia de tracked_players.txt.
 
-El 22 de diciembre de 2026 se incorporaron 972 partidos con marcador oficial. Los 48 cruces de los días 16, 17 y 21 con Beckham en LeagueRepublic y Spiderman en la importación previa se mantienen con el nombre anterior, sin contar dos veces el mismo enfrentamiento. El rival, el minuto y el signo del resultado coinciden en los 48 casos. No se ha establecido una equivalencia general entre los dos nombres.
+El 22 de diciembre de 2026 se incorporaron 972 partidos con marcador oficial. Los 48 cruces pendientes de diciembre se revisaron posteriormente en el informe de identidad.
 
 La portada sigue mostrando FC27 SEASON 1. El recolector selecciona la temporada que ofrece cada fecha y mantiene la sesión para cambiar de jornada. Los días de transición se revisan en ambas temporadas. Si falla una ejecución anterior a esta mejora, inicia una nueva desde main con Run workflow.
 

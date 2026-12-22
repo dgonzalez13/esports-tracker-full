@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
@@ -228,8 +229,56 @@ def fetch_gt_groups(targets: Iterable[datetime], get: Callable = requests.get,
     return parse_gt_fixture_groups(fixtures)
 
 
-def fetch_eadriatic_groups(reference: datetime) -> list[FixtureGroup]:
-    return parse_eadriatic_fixture_groups(fetch_eadriatic_html(), reference)
+def calendar_groups(payload, reference):
+    """Use only the official Madrid schedule for the requested day."""
+    source = payload.get('sources', {}).get('EADRIATIC', {})
+    now = reference.astimezone(MADRID)
+    updated = _parse_iso(source.get('updated_at'))
+    if not updated or updated.date() != now.date() or updated > now + timedelta(minutes=1):
+        return []
+    rounds = {}
+    for row in source.get('records', []):
+        stamp = _parse_iso(row.get('timestamp_utc'))
+        label = row.get('round')
+        if not stamp or stamp.date() != now.date() or not label:
+            continue
+        times, players = rounds.setdefault(label, ([], {}))
+        times.append(stamp)
+        for field in ('player', 'rival'):
+            if row.get(field):
+                player = clean_name(row[field])
+                players.setdefault(name_key(player), player)
+    if not rounds or any(len(players) != GROUP_SIZE for _, players in rounds.values()):
+        return []
+    return sorted([FixtureGroup(min(times), tuple(players.values()), 'eadriatic:' + label)
+                   for label, (times, players) in rounds.items()], key=lambda g: g.start_local)
+
+
+def fetch_eadriatic_groups(reference: datetime, schedule_path=BASE / "fixture_schedule.json") -> list[FixtureGroup]:
+    # The workflow has just refreshed the calendar. Do not query the stale home
+    # page a second time when the verified round data is already available.
+    try:
+        payload = json.loads(schedule_path.read_text(encoding="utf-8"))
+        groups = calendar_groups(payload, reference)
+    except (OSError, ValueError, TypeError, AttributeError):
+        groups = []
+    if groups and not payload['sources']['EADRIATIC'].get('error'):
+        print('EADRIATIC: using verified calendar for today')
+        return groups
+    try:
+        from eadriatic_leagues import parse_history_records
+        html = fetch_eadriatic_html()
+        rows = parse_history_records(html, 'eadriatic_calendar', include_scheduled=True)
+        live = calendar_groups({'sources': {'EADRIATIC': {
+            'updated_at': reference.isoformat(), 'records': rows}}}, reference)
+        if live:
+            return live
+    except (requests.RequestException, ValueError) as error:
+        print('EADRIATIC: calendar not available:', error)
+    if groups:
+        print('EADRIATIC: using previously verified calendar for today')
+        return groups
+    raise RuntimeError('No verified EADRIATIC schedule for today. Tracked players unchanged.')
 
 
 def rewrite_tracked_players(path: Path, replacements: dict[tuple[str, int], tuple[str, ...]]) -> None:
@@ -298,6 +347,8 @@ def update_groups(modes: dict[tuple[str, int], str], path=TRACKED_PLAYERS_FILE, 
             group = select_gt_group(gt_groups, gt_targets[(league, index)])
         else:
             group = select_stream_group(eadriatic_groups, index, mode, reference)
+            if mode.upper() == 'C' and reference - group.start_local > timedelta(hours=3):
+                raise RuntimeError('EADRIATIC group is stale. Tracked players unchanged.')
         replacements[(league, index)] = group.players
         selected[(league, index)] = group
     rewrite_tracked_players(Path(path), replacements)
@@ -306,6 +357,7 @@ def update_groups(modes: dict[tuple[str, int], str], path=TRACKED_PLAYERS_FILE, 
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
+    parser.add_argument("--league", choices=("ALL", "EADRIATIC", "GT"), default="ALL")
     for league in ("eadriatic", "gt"):
         for index in (1, 2):
             parser.add_argument(f"--{league}-group-{index}", required=True, choices=("C", "N"))
@@ -317,6 +369,8 @@ def main(argv=None):
         ("GT", 1): args.gt_group_1,
         ("GT", 2): args.gt_group_2,
     }
+    if args.league != "ALL":
+        modes = {key: value for key, value in modes.items() if key[0] == args.league}
     selected = update_groups(modes, path=args.file)
     for (league, index), group in selected.items():
         print(f'{league} group {index}: {", ".join(group.players)} ({group.source_id})')

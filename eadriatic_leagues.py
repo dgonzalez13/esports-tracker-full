@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup
 import requests
 from pathlib import Path
 
+from eadriatic_names import normalize_row, display_name
 from match_history import (
     SCHEMA_VERSION,
     clean_name,
@@ -129,7 +130,7 @@ def fetch_eadriatic_html():
 # -------------------------
 # EXTRAER JUGADOR (ROBUSTO)
 # -------------------------
-def extract_player(name):
+def _raw_player(name):
     """
     Solo acepta:
     Equipo (Jugador)
@@ -148,6 +149,11 @@ def extract_player(name):
         return None
 
     return inside
+
+
+def extract_player(name):
+    raw = _raw_player(name)
+    return display_name(raw) if raw else None
 
 
 # -------------------------
@@ -366,9 +372,36 @@ def _parse_group_heading(label, resolved_date=None):
     }
 
 
+def _season_results(soup):
+    """Use the independent season table only to corroborate dated round rows."""
+    field = soup.select_one('form.match-hub-league-home-form input[name="leaguePageContent.imhpc.previousFilterDateCode"]')
+    try:
+        selected = datetime.strptime(field["value"], "year%Y_month%m_day%d").date()
+    except (TypeError, KeyError, ValueError):
+        return None, set()
+    results = set()
+    active, clock = False, None
+    for node in soup.select("span.fg-heading, span.time-heading, tr[data-match-href]"):
+        if "fg-heading" in node.get("class", []):
+            active = bool(re.fullmatch(r"FC\d+ SEASON \d+", node.get_text(strip=True), re.I))
+            clock = None
+        elif active and "time-heading" in node.get("class", []):
+            clock = node.get_text(strip=True)
+        elif active and clock:
+            cells = node.find_all("td")
+            if len(cells) < 3:
+                continue
+            score = re.match(r"(\d+)\s*-\s*(\d+)", cells[1].get_text(strip=True))
+            if score:
+                players = [name_key(cells[i].get_text(strip=True).split("(")[0].strip()) for i in (0, 2)]
+                results.add((clock, *players, *map(int, score.groups())))
+    return selected, results
+
+
 def parse_history_records(html, source_file, collected_at=None, *, include_scheduled=False):
     """Extract results, optionally VS fixtures; times are inferred as Madrid time."""
     soup = BeautifulSoup(html, "html.parser")
+    selected, season_results = _season_results(soup)
     block_dates = {
         block["element_id"]: block["match_date"]
         for block in _block_metadata(soup)
@@ -414,8 +447,8 @@ def parse_history_records(html, source_file, collected_at=None, *, include_sched
             continue
 
         try:
-            home_player = clean_name(extract_player(cols[0].get_text(strip=True)))
-            away_player = clean_name(extract_player(cols[2].get_text(strip=True)))
+            home_player = clean_name(_raw_player(cols[0].get_text(strip=True)))
+            away_player = clean_name(_raw_player(cols[2].get_text(strip=True)))
         except (TypeError, ValueError):
             continue
 
@@ -426,8 +459,13 @@ def parse_history_records(html, source_file, collected_at=None, *, include_sched
         seen_ids.add(match_id)
 
         home_score, away_score = map(int, score_match.groups()) if score_match else (None, None)
+        day = current_block["match_date"]
+        if (selected and abs((selected - day).days) == 1
+                and (current_time, name_key(home_player), name_key(away_player),
+                     home_score, away_score) in season_results):
+            day = selected
         local_timestamp = datetime.combine(
-            current_block["match_date"],
+            day,
             datetime.strptime(current_time, "%H:%M").time(),
             tzinfo=ZoneInfo("Europe/Madrid"),
         )
@@ -453,7 +491,7 @@ def parse_history_records(html, source_file, collected_at=None, *, include_sched
             "source_file": source_file,
             "data_quality": "inferred",
             "round": current_block["round"],
-            "group_key": current_block["group_key"],
+            "group_key": current_block["group_key"].rsplit(":", 1)[0] + ":" + day.isoformat(),
             "source_block_order": block_order,
             "source_row_order": source_row_order,
         }
@@ -486,6 +524,7 @@ def parse_history_records(html, source_file, collected_at=None, *, include_sched
                 "rival_team": teams['away' if home_away == 'home' else 'home'],
             })
 
+        pair = [normalize_row(r) for r in pair]
         if score_match:
             validate_perspective_pair(pair)
         if include_scheduled:
