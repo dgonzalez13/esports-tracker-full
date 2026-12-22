@@ -62,7 +62,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
-          git add fixture_schedule.json docs/index.html group_analysis.json eadriatic/data/*_eadriatic_player_stats.txt eadriatic/data/match_history.jsonl eadriatic/output/*.csv
+          git add fixture_schedule.json docs/index.html group_analysis.json eadriatic/data/*_eadriatic_player_stats.txt eadriatic/data/history eadriatic/output/*.csv
           git diff --cached --quiet || git commit -m "Repair Eadriatic $REPAIR_DATE"
           python push_tracker_changes.py
       - name: Keep repair source and results for inspection
@@ -75,7 +75,7 @@ jobs:
           path: |
             eadriatic/data/*_eadriatic_repair_downloaded.html
             eadriatic/data/*.before_*
-            eadriatic/data/match_history.jsonl
+            eadriatic/data/history
             eadriatic/data/*_eadriatic_player_stats.txt
             group_analysis.json
             docs/index.html

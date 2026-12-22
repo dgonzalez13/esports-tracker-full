@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 
 from bs4 import BeautifulSoup
 
+from monthly_history import backup_history
 from match_history import (
     SCHEMA_VERSION, MatchHistoryError, clean_name, name_key, perspective_id,
     result_pair, validate_record, validate_perspective_pair,
@@ -93,27 +94,33 @@ def parse_saved_results(html, source_file, source_url=None):
                 raise ValueError(f'Conflicting duplicate event {match_id}')
             continue
         seen[match_id] = identity
-        outcomes = result_pair(home, away)
-        pair = []
-        for index, player in enumerate(names):
-            pair.append(dict(
-                schema_version=SCHEMA_VERSION, league='EADRIATIC', match_id=match_id,
-                native_match_id=event[1], perspective_id=perspective_id(match_id, player),
-                player=player, player_key=name_key(player), rival=names[1-index],
-                rival_key=name_key(names[1-index]), result=outcomes[index],
-                home_away='home' if index == 0 else 'away', home_score=home, away_score=away,
-                timestamp=stamp.astimezone(MADRID).isoformat(timespec='seconds'),
-                timestamp_utc=stamp.isoformat(timespec='seconds').replace('+00:00', 'Z'),
-                timestamp_precision='second', timezone='UTC', timezone_inferred=False,
-                source_type=SOURCE_TYPE, source_file=source_file, source_url=url,
-                data_quality='complete', player_team=team_names[index],
-                rival_team=team_names[1-index],
-            ))
-        validate_perspective_pair(pair)
+        pair = event_records(event[1], stamp, names, team_names, home, away, source_file, url)
         records.extend(pair)
     if not records:
         raise ValueError('No finalized results found; check the saved page and result table')
     return sorted(records, key=lambda r: (r['timestamp_utc'], r['match_id'], r['player_key']))
+
+
+def event_records(event_id, stamp, names, team_names, home, away, source_file, url):
+    match_id = f'eadriatic:betsapi:{event_id}'
+    outcomes = result_pair(home, away)
+    pair = []
+    for index, player in enumerate(names):
+        pair.append(dict(
+            schema_version=SCHEMA_VERSION, league='EADRIATIC', match_id=match_id,
+            native_match_id=event_id, perspective_id=perspective_id(match_id, player),
+            player=player, player_key=name_key(player), rival=names[1-index],
+            rival_key=name_key(names[1-index]), result=outcomes[index],
+            home_away='home' if index == 0 else 'away', home_score=home, away_score=away,
+            timestamp=stamp.astimezone(MADRID).isoformat(timespec='seconds'),
+            timestamp_utc=stamp.isoformat(timespec='seconds').replace('+00:00', 'Z'),
+            timestamp_precision='second', timezone='UTC', timezone_inferred=False,
+            source_type=SOURCE_TYPE, source_file=source_file, source_url=url,
+            data_quality='complete', player_team=team_names[index],
+            rival_team=team_names[1-index],
+        ))
+    validate_perspective_pair(pair)
+    return pair
 
 
 def result_key(row):
@@ -218,9 +225,9 @@ def import_saved_results(paths, history_path, apply=False, export_dir=None, comp
         (target / 'import_summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding='utf-8')
     if apply:
         history_path = Path(history_path)
-        if history_path.exists():
+        if existing:
             backup = history_path.with_name(history_path.name + '.before_manual_' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ'))
-            shutil.copy2(history_path, backup)
+            backup_history(history_path, backup)
         write_records_atomic(history_path, merged)
         for date in sorted(complete_days):
             # Use all available results of this real local date, never today's stale page.

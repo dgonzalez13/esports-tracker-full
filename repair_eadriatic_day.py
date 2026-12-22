@@ -16,6 +16,7 @@ from eadriatic_leagues import (
     parse_matches,
     process,
 )
+from monthly_history import backup_history
 from match_history import load_records, write_records_atomic
 
 
@@ -197,13 +198,13 @@ def update_repaired_history(
     backup_path = None
     if changed_total:
         history_path.parent.mkdir(parents=True, exist_ok=True)
-        if history_path.exists():
+        if existing:
             stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
             backup_path = history_path.with_name(
                 f"{history_path.stem}.before_repair_{target.strftime('%Y%m%d')}_{stamp}"
                 f"{history_path.suffix}"
             )
-            shutil.copy2(history_path, backup_path)
+            backup_history(history_path, backup_path)
         write_records_atomic(history_path, repaired)
 
     repaired_matches = len(parse_matches(html))

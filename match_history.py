@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime
 import json
+from monthly_history import history_files, monthly_folder, write_months
 import os
 from pathlib import Path
 import tempfile
@@ -156,6 +157,10 @@ def validate_record(record):
 
 
 def load_records(path):
+    return [row for part in history_files(path) for row in _read_records(part)]
+
+
+def _read_records(path):
     path = Path(path)
     if not path.exists():
         return []
@@ -237,6 +242,10 @@ def write_records_atomic(path, records):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     ordered = merge_records([], records)
+    folder = monthly_folder(path)
+    if folder is not None and folder.exists():
+        history_files(path)
+        return write_months(folder, ordered)
     temp_path = None
     try:
         with tempfile.NamedTemporaryFile(

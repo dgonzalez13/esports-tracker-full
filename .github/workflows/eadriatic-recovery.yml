@@ -1,0 +1,72 @@
+name: Recuperar EADRIATIC
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Fuente (official funciona sin clave)"
+        type: choice
+        options: [official, local, mobile, betsapi]
+        default: official
+      from_day:
+        description: "Desde YYYY-MM-DD (por defecto ayer en Madrid)"
+        type: string
+        required: false
+      to_day:
+        description: "Hasta YYYY-MM-DD (por defecto hoy)"
+        type: string
+        required: false
+      apply:
+        description: "Guardar resultados y actualizar la web"
+        type: boolean
+        default: true
+      batch:
+        description: "Solo mobile. Pega el lote de Chrome"
+        type: string
+        required: false
+
+concurrency:
+  group: tracker-data-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Consultar y verificar
+        id: recover
+        env:
+          FROM_DAY: ${{ inputs.from_day }}
+          TO_DAY: ${{ inputs.to_day }}
+          APPLY: ${{ inputs.apply }}
+          SOURCE: ${{ inputs.source || 'official' }}
+          BATCH: ${{ inputs.batch }}
+          BETSAPI_TOKEN: ${{ inputs.source == 'betsapi' && secrets.BETSAPI_TOKEN || '' }}
+        run: |
+          python eadriatic_recovery.py
+          if [ "$APPLY" = true ] && [ -n "$(git status --porcelain -- eadriatic/data)" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Actualizar análisis y web
+        if: steps.recover.outputs.changed == 'true'
+        run: |
+          python group_analysis.py EADRIATIC
+          python fixture_schedule.py
+          python web_tracker/generate_site.py
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add -A -- eadriatic/data/history 'eadriatic/data/*_eadriatic_player_stats.txt' group_analysis.json fixture_schedule.json docs/index.html
+          git diff --cached --quiet || git commit -m "Recover EADRIATIC results by Madrid date"
+          python push_tracker_changes.py

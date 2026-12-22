@@ -1,4 +1,5 @@
 import os
+import time
 import re
 import pandas as pd
 from datetime import datetime, timedelta
@@ -32,11 +33,43 @@ EADRIATIC_HEADERS = {
 }
 
 
-def fetch_eadriatic_html():
-    """Download the shared page used for both results and tracked players."""
-    response = requests.get(EADRIATIC_URL, headers=EADRIATIC_HEADERS, timeout=30)
+def calendar_form(html):
+    form = BeautifulSoup(html, "html.parser").select_one("form.match-hub-league-home-form")
+    if form is None:
+        raise ValueError("No LeagueRepublic date selector")
+    return {x["name"]: x.get("value", "") for x in form.select("input[type=hidden][name]")}
+
+
+def request_day(session, html, day, *, fresh=False):
+    data = {} if fresh else calendar_form(html)
+    data["leaguePageContent.imhpc.filterDateCode"] = day.strftime("year%Y_month%m_day%d")
+    # A cached session can remain pinned to an earlier match hub.
+    post = requests.post if fresh else session.post
+    response = post(EADRIATIC_URL, data=data, timeout=30,
+                    headers={**EADRIATIC_HEADERS, "Cache-Control": "no-cache"})
     response.raise_for_status()
     return response.text
+
+
+def fetch_eadriatic_html():
+    """The landing page can be frozen. Ask for the actual Madrid date."""
+    today = datetime.now(ZoneInfo("Europe/Madrid")).date()
+    with requests.Session() as session:
+        session.headers.update(EADRIATIC_HEADERS)
+        response = session.get(EADRIATIC_URL, timeout=30)
+        response.raise_for_status()
+        html = response.text
+        for attempt in range(6):
+            rows = parse_history_records(html, "calendar_check", include_scheduled=True)
+            dates = {row["timestamp"][:10] for row in rows}
+            if str(today) in dates:
+                return html
+            if attempt < 5:
+                if attempt:
+                    time.sleep(min(attempt, 2))
+                html = request_day(session, html, today, fresh=attempt > 0)
+        raise ValueError(f"LeagueRepublic did not return {today}, refusing stale page")
+
 
 # -------------------------
 # EXTRAER JUGADOR (ROBUSTO)
@@ -574,7 +607,11 @@ def main(argv=None):
     if args.html or args.apply or args.export_dir or args.complete_day or args.history != str(MATCH_HISTORY_FILE):
         parser.error('Import options require --source betsapi or --source bsportsfan')
     print("Descargando HTML...")
-    html = fetch_eadriatic_html()
+    try:
+        html = fetch_eadriatic_html()
+    except (requests.RequestException, ValueError) as error:
+        print("EADRIATIC: se conserva el historial.", error)
+        return
 
     print(f"HTML descargado: {len(html):,} bytes")
     
@@ -595,42 +632,17 @@ def main(argv=None):
         collected_at=collected_at.isoformat(timespec="seconds"),
     )
     
-    update_history(MATCH_HISTORY_FILE, history_records)
-    print(f"Perspectivas guardadas en historial: {len(history_records)}")
-
-    matches = parse_matches(html)
-
-    print("Partidos encontrados:", len(matches))
-    
-    from collections import Counter
-
-    c = Counter(matches)
-
-    duplicados = sum(1 for v in c.values() if v > 1)
-
-    print("Partidos duplicados:", duplicados)
-
-    stats = process(matches)
-
-    df, vs_text = build_df(stats)
-
-    print("\n🏆 RESULTADOS\n")
-    #print(df)
-    for _, row in df.iterrows():
-        print(
-            f"{row['player']:<12} "
-            f"{row['W']:>3} "
-            f"{row['D']:>3} "
-            f"{row['L']:>3} "
-            f"{row['played']:>6} "
-            f"{row['current_streak']:>3} "
-            f"{row['seq']}"
-        )
-
-    print(repr(df.iloc[0]["seq"]))
-    print(len(df.iloc[0]["seq"]))
-
-    save_txt(df, vs_text)
+    from eadriatic_recovery import rebuild, local_day, select_new
+    from match_history import load_records
+    existing = load_records(MATCH_HISTORY_FILE)
+    added, conflicts = select_new(existing, history_records)
+    if conflicts:
+        print("EADRIATIC conflicts:", conflicts)
+    merged = update_history(MATCH_HISTORY_FILE, added) if added else existing
+    today = collected_at.date()
+    if not any(local_day(r) == today for r in history_records):
+        print("Sin resultados oficiales de hoy. Se conserva el historial sin copiar otra fecha.")
+    print(rebuild(merged, {today}, MATCH_HISTORY_FILE.parent))
 
 
 if __name__ == "__main__":

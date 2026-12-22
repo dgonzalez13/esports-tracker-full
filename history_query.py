@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from match_history import name_key
+from monthly_history import history_files
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -72,9 +73,10 @@ def _normalized_name(value: str, label: str) -> str:
 
 def load_history(path: str | Path) -> list[dict[str, Any]]:
     """Load a JSONL history file; a missing file is an empty history."""
-    history_path = Path(path)
-    if not history_path.exists():
-        return []
+    return _copy_sorted(r for f in history_files(path) for r in _load_part(f))
+
+
+def _load_part(history_path):
 
     records: list[dict[str, Any]] = []
     with history_path.open("r", encoding="utf-8") as handle:
@@ -93,7 +95,7 @@ def load_history(path: str | Path) -> list[dict[str, Any]]:
                     f"invalid record in {history_path} at line {line_number}: {cause}"
                 ) from cause
             records.append(value)
-    return _copy_sorted(records)
+    return records
 
 
 def load_gt_history(path: str | Path = GT_HISTORY_PATH) -> list[dict[str, Any]]:

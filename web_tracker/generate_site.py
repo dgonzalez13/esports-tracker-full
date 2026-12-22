@@ -297,6 +297,8 @@ def render_page(data, current_streaks, current_streaks_v2=None, schedule=None):
         <h1>Group Analysis Dashboard</h1>
     </div>
     <div class="header-meta">
+        <a class="badge" href="eadriatic.html">Recuperar EADRIATIC</a>
+        {metadata_badge("EADRIATIC · Último inicio con resultado (Madrid)", data.get("last_eadriatic", "Sin datos"))}
         {metadata_badge("Schema", data.get("schema_version", "-"))}
         {metadata_badge("Generated", data.get("generated_at", "-"))}
     </div>
@@ -2469,6 +2471,11 @@ def main():
     statistics_records = new_statistics_records(records, excluded_keys)
     current_streaks = load_current_streaks(tracked_players, records)
     reference_time = datetime.now(timezone.utc)
+    latest = max((stamp for r in records if r.get("league") == "EADRIATIC"
+                  and r.get("result") in {"V", "E", "D"}
+                  and (stamp := _record_time(r)) and stamp <= reference_time), default=None)
+    if latest:
+        group_analysis["last_eadriatic"] = latest.astimezone(ZoneInfo("Europe/Madrid")).strftime("%d/%m/%Y %H:%M")
     group_analysis['team_stats'] = calculate_team_stats(statistics_records, reference_time)
     schedule = load_schedule()
     group_analysis['draw_time_blocks'] = build_draw_time_blocks(group_analysis, statistics_records, reference_time, schedule)
