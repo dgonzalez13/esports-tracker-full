@@ -309,13 +309,16 @@ def render_page(data, current_streaks, current_streaks_v2=None, schedule=None):
     {render_upcoming_matches(schedule or {}, estimated_pairs=data.get('eadriatic_possible_pairs', []))}
     {render_eadriatic_possible_pairs(data)}
     {render_recent_group_h2h_dashboard(data)}
-    {render_draw_series_pairs(data)}
     {render_bet_candidates(data)}
-    {render_draw_candidates(data)}
     {render_underdog_matchups(data)}
     {render_first_win_followups(data)}
     {render_first_win_window_candidates(data)}
-    {render_draw_time_blocks(data.get("draw_time_blocks", {}))}
+    <details class="dashboard-section match-panel dashboard-fold" id="draw-dashboard">
+        <summary><h2>Empates</h2></summary>
+        {render_draw_series_pairs(data)}
+        {render_draw_candidates(data)}
+        {render_draw_time_blocks(data.get("draw_time_blocks", {}))}
+    </details>
     {render_team_statistics(data.get("team_stats", []))}
     {render_group_dashboard(data, current_streaks)}
 </main>
@@ -427,6 +430,12 @@ main {
     white-space: nowrap;
 }
 
+.badge {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
 .chip {
     color: var(--ink);
     background: var(--surface-soft);
@@ -461,7 +470,7 @@ main {
 
 .cards-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr));
     gap: 18px;
 }
 
@@ -809,6 +818,34 @@ summary {
     overflow: hidden;
 }
 
+.dashboard-fold[open] {
+    padding: 0 14px 14px;
+}
+.dashboard-fold[open] > summary {
+    margin: 0 -14px 14px;
+    border-bottom: 1px solid var(--line);
+}
+.match-panel.dashboard-fold > summary {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+}
+.dashboard-fold > summary h2 {
+    margin: 0;
+    font-size: clamp(16px, 2vw, 20px);
+}
+.group-h2h > h3 {
+    color: var(--accent);
+    margin: 0 0 10px;
+}
+.group-h2h > details {
+    border-top: 1px solid var(--line);
+    padding: 8px 0;
+}
+.group-stats > summary {
+    padding: 14px 18px;
+    background: var(--accent-soft);
+    color: var(--accent);
+}
 .match-panel > summary {
     cursor: pointer;
     list-style: none;
@@ -1011,7 +1048,6 @@ def render_league_groups(league, payload, status_lookup):
         f'{metadata_badge("To", payload.get("data_to", "-"))}'
         "</div>"
         "</div>"
-        + render_h2h_alerts(league, payload.get("h2h_alerts", []), status_lookup)
         + f'<div class="cards-grid">{"".join(cards)}</div>'
         "</div>"
     )
@@ -1135,6 +1171,12 @@ def render_group_card(league, league_payload, group):
     return (
         f'<article class="group-card" id="{text(league.lower())}-{text(group.get("group_id", ""))}">'
         + render_group_header(league, league_payload, group)
+        + '<div class="card-section group-h2h">'
+        + render_head_to_head(group)
+        + '</div>'
+        + ('<div class="card-section group-h2h">' + render_recent_group_h2h(group) + '</div>'
+           if group.get("recent_h2h") is not None else '')
+        + '<details class="group-stats"><summary>Estadísticas y análisis del grupo</summary>'
         + render_group_metrics(group)
         + render_betting(group)
         + '<div class="card-section two-col">'
@@ -1148,11 +1190,8 @@ def render_group_card(league, league_payload, group):
         + render_totals("Exact Matches 5/5", group.get("totals_5", []))
         + render_totals("Matches >= 4/5", group.get("totals_4", []))
         + "</div>"
-        + '<div class="card-section">'
-        + render_head_to_head(group)
-        + render_recent_group_h2h(group)
-        + "</div>"
         + render_extra_details(group)
+        + "</details>"
         + "</article>"
     )
 
@@ -1900,8 +1939,8 @@ def render_underdog_matchups(data):
                     selected[identity] = (order, row)
     rows = [row for _, row in sorted(selected.values(), key=lambda item: (item[0], item[1][:3]))]
     return (
-        '<section class="dashboard-section" id="underdog-matchups">'
-        '<div class="section-head"><h2>A por su primera victoria · A &gt;30%</h2></div>'
+        '<details class="dashboard-section match-panel dashboard-fold" id="underdog-matchups">'
+        '<summary><h2>A por su primera victoria · A &gt;30%</h2></summary>'
         '<p class="section-subtitle">Parejas de los grupos actuales: porcentaje histórico de A superior al 30% '
         'en sus enfrentamientos. SEC muestra los resultados de A '
         'en las últimas 8 horas. La pareja desaparece en la siguiente actualización cuando A gana. '
@@ -1928,7 +1967,7 @@ def render_underdog_matchups(data):
                        header_titles={10: 'Series completas registradas desde el último caso de seis partidos sin victoria',
                                       11: 'Media de series completas entre casos consecutivos; mínimo dos casos'})
         + ('<p class="section-subtitle">No hay parejas que cumplan estas condiciones.</p>' if not rows else '')
-        + '</section>'
+        + '</details>'
     )
 
 
@@ -1968,8 +2007,8 @@ def render_recent_group_h2h_dashboard(data):
                     f"Sin condicionar a SEC: {fmt_pct(row['win_pct'])} (n={row['sample']}). "
                     "La cifra principal usa solo series sin victorias hasta el partido actual de SEC.")
     return (
-        '<section class="dashboard-section" id="recent-group-h2h">'
-        '<div class="section-head"><h2>Enfrentamientos destacados — últimas 8 horas</h2></div>'
+        '<details class="dashboard-section match-panel dashboard-fold" id="recent-group-h2h">'
+        '<summary><h2>Enfrentamientos destacados — últimas 8 horas</h2></summary>'
         '<p class="section-subtitle">Filas verdes: sin victorias en las últimas 8 horas '
         'y más de un 35% de victorias histórico, con más de 20 enfrentamientos históricos entre ambos. '
         f'Diferencia histórica A−B ≥ {data.get("h2h_min_gap", -10):g} puntos. '
@@ -1997,7 +2036,7 @@ def render_recent_group_h2h_dashboard(data):
                                        8: 'Próximo partido (Madrid)', 9: '≥1 victoria hasta completar 4 partidos',
                                        10: '≥1 victoria hasta completar 5 partidos', 11: '≥1 victoria hasta completar 6 partidos'})
            if rows else '<p class="section-subtitle">No hay enfrentamientos destacados.</p>')
-        + '</section>' + render_gap_filter_script('recent-group-h2h')
+        + '</details>' + render_gap_filter_script('recent-group-h2h')
     )
 
 
@@ -2179,8 +2218,8 @@ def render_first_win_followups(data):
                            *values]
                     selected[identity] = (rival.get('next_match') or '9999', row)
     rows = [row for _, row in sorted(selected.values(), key=lambda item: (item[0], item[1][:3]))]
-    return ('<section class="dashboard-section" id="first-win-followups">'
-            '<h2>Repetir victoria · ventanas según la primera victoria</h2>'
+    return ('<details class="dashboard-section match-panel dashboard-fold" id="first-win-followups">'
+            '<summary><h2>Repetir victoria · ventanas según la primera victoria</h2></summary>'
             '<p class="section-subtitle">Parejas de los grupos actuales con exactamente una victoria de A en SEC: '
             'ya consiguieron la primera, pero todavía no la segunda. '
             'Frecuencia histórica de al menos otra victoria de A en los 3, 4 o 5 encuentros posteriores '
@@ -2210,7 +2249,7 @@ def render_first_win_followups(data):
                                            14: 'Al menos otra victoria en los 5 partidos posteriores a la primera victoria',
                                            15: 'V1 en el cuarto o quinto: otra victoria en los 2 o 1 encuentros que quedan hasta el sexto'})
                if rows else '<p>No hay parejas actuales disponibles.</p>')
-            + '</section>')
+            + '</details>')
 
 
 def render_first_win_window_candidates(data):
