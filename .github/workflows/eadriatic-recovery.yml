@@ -1,6 +1,23 @@
 name: Recuperar EADRIATIC
 
 on:
+  workflow_call:
+    inputs:
+      source:
+        type: string
+        default: official
+      apply:
+        type: boolean
+        default: true
+      from_day:
+        type: string
+      to_day:
+        type: string
+      batch:
+        type: string
+    secrets:
+      BETSAPI_TOKEN:
+        required: false
   workflow_dispatch:
     inputs:
       source:

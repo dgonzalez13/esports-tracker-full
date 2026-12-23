@@ -1,6 +1,11 @@
 name: Update Tracker
 
 on:
+  workflow_call:
+    inputs:
+      latest_branch:
+        type: boolean
+        default: false
   workflow_dispatch:
 
   schedule:
@@ -45,6 +50,9 @@ jobs:
       - name: Checkout
         if: steps.schedule_guard.outputs.run == 'true'
         uses: actions/checkout@v4
+        with:
+          # Recovery may have pushed a new commit since dispatch.
+          ref: ${{ inputs.latest_branch && github.ref || github.sha }}
 
       - name: Setup Python
         if: steps.schedule_guard.outputs.run == 'true'

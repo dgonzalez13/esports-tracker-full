@@ -1,0 +1,20 @@
+name: Recuperar EADRIATIC + Update Tracker
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  recover:
+    uses: ./.github/workflows/eadriatic-recovery.yml
+    with:
+      source: official
+      apply: true
+
+  update:
+    needs: recover
+    uses: ./.github/workflows/update.yml
+    with:
+      latest_branch: true
