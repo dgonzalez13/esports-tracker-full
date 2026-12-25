@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "analysis_scope": "historical TXT; h2h_alerts are operational JSONL-filtered",
-  "generated_at": "25/12/2026 18:09:34 CET",
+  "generated_at": "25/12/2026 18:11:32 CET",
   "league": "EADRIATIC",
   "files_count": 224,
   "data_from": "20260516",
@@ -723,11 +723,11 @@
         "Donatello",
         "Lorenzo"
       ],
-      "target_repr": "{'Dexter', 'Donatello', 'Lorenzo', 'Noah', 'Cleo'}",
+      "target_repr": "{'Cleo', 'Lorenzo', 'Donatello', 'Noah', 'Dexter'}",
       "h2h_keys": [
+        "Cleo",
         "Donatello",
         "Noah",
-        "Cleo",
         "Dexter",
         "Lorenzo"
       ],
@@ -798,7 +798,7 @@
         {
           "position": 4,
           "player": "Donatello",
-          "score": -59.65729679960646
+          "score": -59.657296799606456
         },
         {
           "position": 5,
@@ -808,7 +808,12 @@
       ],
       "dominance": [
         {
-          "player": "Dexter",
+          "player": "Cleo",
+          "wins": 1,
+          "rivals": 4
+        },
+        {
+          "player": "Lorenzo",
           "wins": 0,
           "rivals": 4
         },
@@ -818,18 +823,13 @@
           "rivals": 4
         },
         {
-          "player": "Lorenzo",
-          "wins": 0,
-          "rivals": 4
-        },
-        {
           "player": "Noah",
           "wins": 3,
           "rivals": 4
         },
         {
-          "player": "Cleo",
-          "wins": 1,
+          "player": "Dexter",
+          "wins": 0,
           "rivals": 4
         }
       ],
@@ -1492,7 +1492,7 @@
         "Splinter",
         "Adriano"
       ],
-      "target_repr": "{'Samuel', 'Lucas', 'Haidan', 'Splinter', 'Adriano'}",
+      "target_repr": "{'Lucas', 'Adriano', 'Haidan', 'Samuel', 'Splinter'}",
       "h2h_keys": [
         "Haidan",
         "Splinter",
@@ -1577,13 +1577,13 @@
       ],
       "dominance": [
         {
-          "player": "Samuel",
-          "wins": 0,
+          "player": "Lucas",
+          "wins": 1,
           "rivals": 4
         },
         {
-          "player": "Lucas",
-          "wins": 1,
+          "player": "Adriano",
+          "wins": 2,
           "rivals": 4
         },
         {
@@ -1592,13 +1592,13 @@
           "rivals": 4
         },
         {
-          "player": "Splinter",
+          "player": "Samuel",
           "wins": 0,
           "rivals": 4
         },
         {
-          "player": "Adriano",
-          "wins": 2,
+          "player": "Splinter",
+          "wins": 0,
           "rivals": 4
         }
       ],
@@ -1642,14 +1642,14 @@
           "weighted_score": 2600.0,
           "best_matchups": [
             {
-              "rival": "Samuel",
-              "win_pct": 50.0,
-              "matches": 14
-            },
-            {
               "rival": "Lucas",
               "win_pct": 50.0,
               "matches": 2
+            },
+            {
+              "rival": "Samuel",
+              "win_pct": 50.0,
+              "matches": 14
             },
             {
               "rival": "Haidan",
@@ -1658,21 +1658,6 @@
             }
           ],
           "best_matchup_details": [
-            {
-              "rival": "Samuel",
-              "W": 7,
-              "D": 0,
-              "L": 7,
-              "matches": 14,
-              "win_pct": 50.0,
-              "draw_pct": 0.0,
-              "loss_pct": 50.0,
-              "seq": "DVVDVDVDDDVDVV",
-              "last5": "DVDVV",
-              "last10": "VDVDDDVDVV",
-              "stk_win": 2,
-              "stk_lose": 2
-            },
             {
               "rival": "Lucas",
               "W": 1,
@@ -1687,6 +1672,21 @@
               "last10": "VD",
               "stk_win": 0,
               "stk_lose": 0
+            },
+            {
+              "rival": "Samuel",
+              "W": 7,
+              "D": 0,
+              "L": 7,
+              "matches": 14,
+              "win_pct": 50.0,
+              "draw_pct": 0.0,
+              "loss_pct": 50.0,
+              "seq": "DVVDVDVDDDVDVV",
+              "last5": "DVDVV",
+              "last10": "VDVDDDVDVV",
+              "stk_win": 2,
+              "stk_lose": 2
             },
             {
               "rival": "Haidan",
@@ -2742,30 +2742,30 @@
           "group": "Viper / Amado / Potter / Delpiero / Punk",
           "player": "Punk",
           "rival": "Potter",
-          "W": 10,
+          "W": 11,
           "D": 1,
           "L": 4,
-          "matches": 15,
-          "win_pct": 66.66666666666666,
-          "draw_pct": 6.666666666666667,
-          "loss_pct": 26.666666666666668,
-          "seq": "VVDVEVVVVVDVVDD",
-          "last5": "DVVDD",
-          "last10": "VVVVVDVVDD",
-          "stk_win": 0,
-          "stk_lose": 0,
+          "matches": 16,
+          "win_pct": 68.75,
+          "draw_pct": 6.25,
+          "loss_pct": 25.0,
+          "seq": "VVDVEVVVVVDVVDDV",
+          "last5": "VVDDV",
+          "last10": "VVVVDVVDDV",
+          "stk_win": 1,
+          "stk_lose": 1,
           "signal": "STRONG",
           "confidence": "LOW SAMPLE",
           "low_sample": true,
           "recent_window": 20,
-          "recent_available": 15,
-          "recent_sequence": "VVDVEVVVVVDVVDD",
-          "recent_wins": 10,
+          "recent_available": 16,
+          "recent_sequence": "VVDVEVVVVVDVVDDV",
+          "recent_wins": 11,
           "recent_draws": 1,
           "recent_losses": 4,
-          "recent_win_pct": 66.67,
-          "recent_draw_pct": 6.67,
-          "recent_loss_pct": 26.67,
+          "recent_win_pct": 68.75,
+          "recent_draw_pct": 6.25,
+          "recent_loss_pct": 25.0,
           "recent_win_pct_delta": 0.0,
           "recent_trend": "STABLE",
           "recent_sample_status": "LOW_SAMPLE",
@@ -2783,10 +2783,10 @@
             "Delpiero",
             "Punk"
           ],
-          "target_repr": "{'Delpiero', 'Potter', 'Punk', 'Amado', 'Viper'}",
+          "target_repr": "{'Viper', 'Punk', 'Amado', 'Delpiero', 'Potter'}",
           "h2h_keys": [
-            "Delpiero",
             "Viper",
+            "Delpiero",
             "Amado",
             "Punk",
             "Potter"
@@ -2801,41 +2801,41 @@
               "player": "Amado",
               "W": 26,
               "D": 14,
-              "L": 22,
-              "win_pct": 41.935483870967744,
-              "loss_pct": 35.483870967741936
+              "L": 23,
+              "win_pct": 41.269841269841265,
+              "loss_pct": 36.507936507936506
             },
             {
               "player": "Delpiero",
-              "W": 23,
+              "W": 24,
               "D": 12,
               "L": 26,
-              "win_pct": 37.704918032786885,
-              "loss_pct": 42.62295081967213
+              "win_pct": 38.70967741935484,
+              "loss_pct": 41.935483870967744
             },
             {
               "player": "Potter",
-              "W": 23,
+              "W": 24,
               "D": 11,
-              "L": 28,
-              "win_pct": 37.096774193548384,
-              "loss_pct": 45.16129032258064
+              "L": 29,
+              "win_pct": 37.5,
+              "loss_pct": 45.3125
             },
             {
               "player": "Punk",
-              "W": 27,
+              "W": 28,
               "D": 13,
               "L": 22,
-              "win_pct": 43.54838709677419,
-              "loss_pct": 35.483870967741936
+              "win_pct": 44.44444444444444,
+              "loss_pct": 34.92063492063492
             },
             {
               "player": "Viper",
               "W": 24,
               "D": 12,
-              "L": 25,
-              "win_pct": 39.34426229508197,
-              "loss_pct": 40.98360655737705
+              "L": 26,
+              "win_pct": 38.70967741935484,
+              "loss_pct": 41.935483870967744
             }
           ],
           "totals_4": [
@@ -2884,37 +2884,32 @@
             {
               "position": 1,
               "player": "Punk",
-              "score": 3.1385281385281303
+              "score": 5.221861471861473
             },
             {
               "position": 2,
               "player": "Potter",
-              "score": -33.85026737967915
+              "score": -33.82352941176471
             },
             {
               "position": 3,
               "player": "Amado",
-              "score": -49.9380275218264
+              "score": -51.00754623840394
             },
             {
               "position": 4,
               "player": "Viper",
-              "score": -62.04562749955474
+              "score": -62.22833961170676
             },
             {
               "position": 5,
               "player": "Delpiero",
-              "score": -69.4684517536263
+              "score": -69.10634956772503
             }
           ],
           "dominance": [
             {
-              "player": "Delpiero",
-              "wins": 0,
-              "rivals": 4
-            },
-            {
-              "player": "Potter",
+              "player": "Viper",
               "wins": 0,
               "rivals": 4
             },
@@ -2929,7 +2924,12 @@
               "rivals": 4
             },
             {
-              "player": "Viper",
+              "player": "Delpiero",
+              "wins": 0,
+              "rivals": 4
+            },
+            {
+              "player": "Potter",
               "wins": 0,
               "rivals": 4
             }
@@ -2937,41 +2937,41 @@
           "h2h_ranking": [
             {
               "player": "Delpiero",
-              "score": 39.02439024390244,
-              "matches": 410,
-              "weighted_score": 16000.0
+              "score": 39.17274939172749,
+              "matches": 411,
+              "weighted_score": 16100.0
             },
             {
               "player": "Amado",
-              "score": 35.96491228070175,
-              "matches": 342,
+              "score": 35.8600583090379,
+              "matches": 343,
               "weighted_score": 12300.0
             },
             {
               "player": "Viper",
-              "score": 33.33333333333333,
-              "matches": 270,
-              "weighted_score": 8999.999999999998
+              "score": 33.210332103321036,
+              "matches": 271,
+              "weighted_score": 9000.0
             },
             {
               "player": "Punk",
-              "score": 42.465753424657535,
-              "matches": 146,
-              "weighted_score": 6200.0
+              "score": 42.857142857142854,
+              "matches": 147,
+              "weighted_score": 6300.0
             },
             {
               "player": "Potter",
-              "score": 44.06779661016949,
-              "matches": 118,
-              "weighted_score": 5200.0
+              "score": 44.166666666666664,
+              "matches": 120,
+              "weighted_score": 5300.0
             }
           ],
           "betting": {
             "back": {
               "player": "Potter",
-              "score": 44.06779661016949,
-              "matches": 118,
-              "weighted_score": 5200.0,
+              "score": 44.166666666666664,
+              "matches": 120,
+              "weighted_score": 5300.0,
               "best_matchups": [
                 {
                   "rival": "Delpiero",
@@ -2985,8 +2985,8 @@
                 },
                 {
                   "rival": "Amado",
-                  "win_pct": 42.42424242424242,
-                  "matches": 33
+                  "win_pct": 44.11764705882353,
+                  "matches": 34
                 }
               ],
               "best_matchup_details": [
@@ -3022,31 +3022,31 @@
                 },
                 {
                   "rival": "Amado",
-                  "W": 14,
+                  "W": 15,
                   "D": 7,
                   "L": 12,
-                  "matches": 33,
-                  "win_pct": 42.42424242424242,
-                  "draw_pct": 21.21212121212121,
-                  "loss_pct": 36.36363636363637,
-                  "seq": "VDVVEVDEEVDVVDVDVEDVVVVDDDVEEDEDD",
-                  "last5": "EDEDD",
-                  "last10": "DDDVEEDEDD",
-                  "stk_win": 0,
-                  "stk_lose": 0
+                  "matches": 34,
+                  "win_pct": 44.11764705882353,
+                  "draw_pct": 20.588235294117645,
+                  "loss_pct": 35.294117647058826,
+                  "seq": "VDVVEVDEEVDVVDVDVEDVVVVDDDVEEDEDDV",
+                  "last5": "DEDDV",
+                  "last10": "DDVEEDEDDV",
+                  "stk_win": 1,
+                  "stk_lose": 1
                 }
               ]
             },
             "lay": {
               "player": "Viper",
-              "score": 33.33333333333333,
-              "matches": 270,
-              "weighted_score": 8999.999999999998,
+              "score": 33.210332103321036,
+              "matches": 271,
+              "weighted_score": 9000.0,
               "worst_matchups": [
                 {
                   "rival": "Delpiero",
-                  "win_pct": 31.79190751445087,
-                  "matches": 173
+                  "win_pct": 31.60919540229885,
+                  "matches": 174
                 },
                 {
                   "rival": "Potter",
@@ -3064,16 +3064,16 @@
                   "rival": "Delpiero",
                   "W": 55,
                   "D": 54,
-                  "L": 64,
-                  "matches": 173,
-                  "win_pct": 31.79190751445087,
-                  "draw_pct": 31.213872832369944,
-                  "loss_pct": 36.99421965317919,
-                  "seq": "EDVEDVDDDEVEDEEDVDDDVDEDDEEVDEVEEVDEVVEEEVEVDEDEVDDDEVDDVEVDVDDVDEEDDVVDVVDDVEDDDDDVDVVDEEVDVEDEVDDEVVEDDVDEVEVDVEDDVDEVDVDVDDVEVV",
-                  "last5": "DVEVV",
-                  "last10": "DVDVDDVEVV",
-                  "stk_win": 2,
-                  "stk_lose": 4
+                  "L": 65,
+                  "matches": 174,
+                  "win_pct": 31.60919540229885,
+                  "draw_pct": 31.03448275862069,
+                  "loss_pct": 37.35632183908046,
+                  "seq": "EDVEDVDDDEVEDEEDVDDDVDEDDEEVDEVEEVDEVVEEEVEVDEDEVDDDEVDDVEVDVDDVDEEDDVVDVVDDVEDDDDDVDVVDEEVDVEDEVDDEVVEDDVDEVEVDVEDDVDEVDVDVDDVEVVD",
+                  "last5": "VEVVD",
+                  "last10": "VDVDDVEVVD",
+                  "stk_win": 0,
+                  "stk_lose": 0
                 },
                 {
                   "rival": "Potter",
@@ -3120,9 +3120,9 @@
                 },
                 {
                   "rival": "Potter",
-                  "win_pct": 36.36363636363637,
-                  "loss_pct": 42.42424242424242,
-                  "matches": 33
+                  "win_pct": 35.294117647058826,
+                  "loss_pct": 44.11764705882353,
+                  "matches": 34
                 },
                 {
                   "rival": "Punk",
@@ -3161,9 +3161,9 @@
                 },
                 {
                   "rival": "Viper",
-                  "win_pct": 36.99421965317919,
-                  "loss_pct": 31.79190751445087,
-                  "matches": 173
+                  "win_pct": 37.35632183908046,
+                  "loss_pct": 31.60919540229885,
+                  "matches": 174
                 }
               ]
             },
@@ -3172,9 +3172,9 @@
               "rivals": [
                 {
                   "rival": "Amado",
-                  "win_pct": 42.42424242424242,
-                  "loss_pct": 36.36363636363637,
-                  "matches": 33
+                  "win_pct": 44.11764705882353,
+                  "loss_pct": 35.294117647058826,
+                  "matches": 34
                 },
                 {
                   "rival": "Delpiero",
@@ -3184,9 +3184,9 @@
                 },
                 {
                   "rival": "Punk",
-                  "win_pct": 26.666666666666668,
-                  "loss_pct": 66.66666666666666,
-                  "matches": 15
+                  "win_pct": 25.0,
+                  "loss_pct": 68.75,
+                  "matches": 16
                 },
                 {
                   "rival": "Viper",
@@ -3213,9 +3213,9 @@
                 },
                 {
                   "rival": "Potter",
-                  "win_pct": 66.66666666666666,
-                  "loss_pct": 26.666666666666668,
-                  "matches": 15
+                  "win_pct": 68.75,
+                  "loss_pct": 25.0,
+                  "matches": 16
                 },
                 {
                   "rival": "Viper",
@@ -3236,9 +3236,9 @@
                 },
                 {
                   "rival": "Delpiero",
-                  "win_pct": 31.79190751445087,
-                  "loss_pct": 36.99421965317919,
-                  "matches": 173
+                  "win_pct": 31.60919540229885,
+                  "loss_pct": 37.35632183908046,
+                  "matches": 174
                 },
                 {
                   "rival": "Potter",
@@ -3278,16 +3278,16 @@
                   "rival": "Potter",
                   "W": 12,
                   "D": 7,
-                  "L": 14,
-                  "matches": 33,
-                  "win_pct": 36.36363636363637,
-                  "draw_pct": 21.21212121212121,
-                  "loss_pct": 42.42424242424242,
-                  "seq": "DVDDEDVEEDVDDVDVDEVDDDDVVVDEEVEVV",
-                  "last5": "EVEVV",
-                  "last10": "VVVDEEVEVV",
-                  "stk_win": 2,
-                  "stk_lose": 6
+                  "L": 15,
+                  "matches": 34,
+                  "win_pct": 35.294117647058826,
+                  "draw_pct": 20.588235294117645,
+                  "loss_pct": 44.11764705882353,
+                  "seq": "DVDDEDVEEDVDDVDVDEVDDDDVVVDEEVEVVD",
+                  "last5": "VEVVD",
+                  "last10": "VVDEEVEVVD",
+                  "stk_win": 0,
+                  "stk_lose": 0
                 },
                 {
                   "rival": "Punk",
@@ -3371,18 +3371,18 @@
                 },
                 {
                   "rival": "Viper",
-                  "W": 64,
+                  "W": 65,
                   "D": 54,
                   "L": 55,
-                  "matches": 173,
-                  "win_pct": 36.99421965317919,
-                  "draw_pct": 31.213872832369944,
-                  "loss_pct": 31.79190751445087,
-                  "seq": "EVDEVDVVVEDEVEEVDVVVDVEVVEEDVEDEEDVEDDEEEDEDVEVEDVVVEDVVDEDVDVVDVEEVVDDVDDVVDEVVVVVDVDDVEEDVDEVEDVVEDDEVVDVEDEDVDEVVDVEDVDVDVVDEDD",
-                  "last5": "VDEDD",
-                  "last10": "VDVDVVDEDD",
-                  "stk_win": 0,
-                  "stk_lose": 0
+                  "matches": 174,
+                  "win_pct": 37.35632183908046,
+                  "draw_pct": 31.03448275862069,
+                  "loss_pct": 31.60919540229885,
+                  "seq": "EVDEVDVVVEDEVEEVDVVVDVEVVEEDVEDEEDVEDDEEEDEDVEVEDVVVEDVVDEDVDVVDVEEVVDDVDDVVDEVVVVVDVDDVEEDVDEVEDVVEDDEVVDVEDEDVDEVVDVEDVDVDVVDEDDV",
+                  "last5": "DEDDV",
+                  "last10": "DVDVVDEDDV",
+                  "stk_win": 1,
+                  "stk_lose": 1
                 }
               ]
             },
@@ -3391,18 +3391,18 @@
               "rivals": [
                 {
                   "rival": "Amado",
-                  "W": 14,
+                  "W": 15,
                   "D": 7,
                   "L": 12,
-                  "matches": 33,
-                  "win_pct": 42.42424242424242,
-                  "draw_pct": 21.21212121212121,
-                  "loss_pct": 36.36363636363637,
-                  "seq": "VDVVEVDEEVDVVDVDVEDVVVVDDDVEEDEDD",
-                  "last5": "EDEDD",
-                  "last10": "DDDVEEDEDD",
-                  "stk_win": 0,
-                  "stk_lose": 0
+                  "matches": 34,
+                  "win_pct": 44.11764705882353,
+                  "draw_pct": 20.588235294117645,
+                  "loss_pct": 35.294117647058826,
+                  "seq": "VDVVEVDEEVDVVDVDVEDVVVVDDDVEEDEDDV",
+                  "last5": "DEDDV",
+                  "last10": "DDVEEDEDDV",
+                  "stk_win": 1,
+                  "stk_lose": 1
                 },
                 {
                   "rival": "Delpiero",
@@ -3423,16 +3423,16 @@
                   "rival": "Punk",
                   "W": 4,
                   "D": 1,
-                  "L": 10,
-                  "matches": 15,
-                  "win_pct": 26.666666666666668,
-                  "draw_pct": 6.666666666666667,
-                  "loss_pct": 66.66666666666666,
-                  "seq": "DDVDEDDDDDVDDVV",
-                  "last5": "VDDVV",
-                  "last10": "DDDDDVDDVV",
-                  "stk_win": 2,
-                  "stk_lose": 2
+                  "L": 11,
+                  "matches": 16,
+                  "win_pct": 25.0,
+                  "draw_pct": 6.25,
+                  "loss_pct": 68.75,
+                  "seq": "DDVDEDDDDDVDDVVD",
+                  "last5": "DDVVD",
+                  "last10": "DDDDVDDVVD",
+                  "stk_win": 0,
+                  "stk_lose": 0
                 },
                 {
                   "rival": "Viper",
@@ -3486,18 +3486,18 @@
                 },
                 {
                   "rival": "Potter",
-                  "W": 10,
+                  "W": 11,
                   "D": 1,
                   "L": 4,
-                  "matches": 15,
-                  "win_pct": 66.66666666666666,
-                  "draw_pct": 6.666666666666667,
-                  "loss_pct": 26.666666666666668,
-                  "seq": "VVDVEVVVVVDVVDD",
-                  "last5": "DVVDD",
-                  "last10": "VVVVVDVVDD",
-                  "stk_win": 0,
-                  "stk_lose": 0
+                  "matches": 16,
+                  "win_pct": 68.75,
+                  "draw_pct": 6.25,
+                  "loss_pct": 25.0,
+                  "seq": "VVDVEVVVVVDVVDDV",
+                  "last5": "VVDDV",
+                  "last10": "VVVVDVVDDV",
+                  "stk_win": 1,
+                  "stk_lose": 1
                 },
                 {
                   "rival": "Viper",
@@ -3538,16 +3538,16 @@
                   "rival": "Delpiero",
                   "W": 55,
                   "D": 54,
-                  "L": 64,
-                  "matches": 173,
-                  "win_pct": 31.79190751445087,
-                  "draw_pct": 31.213872832369944,
-                  "loss_pct": 36.99421965317919,
-                  "seq": "EDVEDVDDDEVEDEEDVDDDVDEDDEEVDEVEEVDEVVEEEVEVDEDEVDDDEVDDVEVDVDDVDEEDDVVDVVDDVEDDDDDVDVVDEEVDVEDEVDDEVVEDDVDEVEVDVEDDVDEVDVDVDDVEVV",
-                  "last5": "DVEVV",
-                  "last10": "DVDVDDVEVV",
-                  "stk_win": 2,
-                  "stk_lose": 4
+                  "L": 65,
+                  "matches": 174,
+                  "win_pct": 31.60919540229885,
+                  "draw_pct": 31.03448275862069,
+                  "loss_pct": 37.35632183908046,
+                  "seq": "EDVEDVDDDEVEDEEDVDDDVDEDDEEVDEVEEVDEVVEEEVEVDEDEVDDDEVDDVEVDVDDVDEEDDVVDVVDDVEDDDDDVDVVDEEVDVEDEVDDEVVEDDVDEVEVDVEDDVDEVDVDVDDVEVVD",
+                  "last5": "VEVVD",
+                  "last10": "VDVDDVEVVD",
+                  "stk_win": 0,
+                  "stk_lose": 0
                 },
                 {
                   "rival": "Potter",
@@ -3593,10 +3593,10 @@
             "Jack",
             "Banega"
           ],
-          "target_repr": "{'Fred', 'Jack', 'Tifosi', 'Fox', 'Banega'}",
+          "target_repr": "{'Fox', 'Fred', 'Banega', 'Tifosi', 'Jack'}",
           "h2h_keys": [
-            "Jack",
             "Banega",
+            "Jack",
             "Fox",
             "Fred",
             "Tifosi"
@@ -3699,7 +3699,7 @@
             {
               "position": 2,
               "player": "Tifosi",
-              "score": -49.17552042257179
+              "score": -49.1755204225718
             },
             {
               "position": 3,
@@ -3719,13 +3719,18 @@
           ],
           "dominance": [
             {
+              "player": "Fox",
+              "wins": 0,
+              "rivals": 4
+            },
+            {
               "player": "Fred",
               "wins": 0,
               "rivals": 4
             },
             {
-              "player": "Jack",
-              "wins": 0,
+              "player": "Banega",
+              "wins": 2,
               "rivals": 4
             },
             {
@@ -3734,13 +3739,8 @@
               "rivals": 4
             },
             {
-              "player": "Fox",
+              "player": "Jack",
               "wins": 0,
-              "rivals": 4
-            },
-            {
-              "player": "Banega",
-              "wins": 2,
               "rivals": 4
             }
           ],
@@ -5118,11 +5118,11 @@
             "Donatello",
             "Lorenzo"
           ],
-          "target_repr": "{'Dexter', 'Donatello', 'Lorenzo', 'Noah', 'Cleo'}",
+          "target_repr": "{'Cleo', 'Lorenzo', 'Donatello', 'Noah', 'Dexter'}",
           "h2h_keys": [
+            "Cleo",
             "Donatello",
             "Noah",
-            "Cleo",
             "Dexter",
             "Lorenzo"
           ],
@@ -5193,7 +5193,7 @@
             {
               "position": 4,
               "player": "Donatello",
-              "score": -59.65729679960646
+              "score": -59.657296799606456
             },
             {
               "position": 5,
@@ -5203,7 +5203,12 @@
           ],
           "dominance": [
             {
-              "player": "Dexter",
+              "player": "Cleo",
+              "wins": 1,
+              "rivals": 4
+            },
+            {
+              "player": "Lorenzo",
               "wins": 0,
               "rivals": 4
             },
@@ -5213,18 +5218,13 @@
               "rivals": 4
             },
             {
-              "player": "Lorenzo",
-              "wins": 0,
-              "rivals": 4
-            },
-            {
               "player": "Noah",
               "wins": 3,
               "rivals": 4
             },
             {
-              "player": "Cleo",
-              "wins": 1,
+              "player": "Dexter",
+              "wins": 0,
               "rivals": 4
             }
           ],
@@ -5887,7 +5887,7 @@
             "Splinter",
             "Adriano"
           ],
-          "target_repr": "{'Samuel', 'Lucas', 'Haidan', 'Splinter', 'Adriano'}",
+          "target_repr": "{'Lucas', 'Adriano', 'Haidan', 'Samuel', 'Splinter'}",
           "h2h_keys": [
             "Haidan",
             "Splinter",
@@ -5972,13 +5972,13 @@
           ],
           "dominance": [
             {
-              "player": "Samuel",
-              "wins": 0,
+              "player": "Lucas",
+              "wins": 1,
               "rivals": 4
             },
             {
-              "player": "Lucas",
-              "wins": 1,
+              "player": "Adriano",
+              "wins": 2,
               "rivals": 4
             },
             {
@@ -5987,13 +5987,13 @@
               "rivals": 4
             },
             {
-              "player": "Splinter",
+              "player": "Samuel",
               "wins": 0,
               "rivals": 4
             },
             {
-              "player": "Adriano",
-              "wins": 2,
+              "player": "Splinter",
+              "wins": 0,
               "rivals": 4
             }
           ],
@@ -6037,14 +6037,14 @@
               "weighted_score": 2600.0,
               "best_matchups": [
                 {
-                  "rival": "Samuel",
-                  "win_pct": 50.0,
-                  "matches": 14
-                },
-                {
                   "rival": "Lucas",
                   "win_pct": 50.0,
                   "matches": 2
+                },
+                {
+                  "rival": "Samuel",
+                  "win_pct": 50.0,
+                  "matches": 14
                 },
                 {
                   "rival": "Haidan",
@@ -6053,21 +6053,6 @@
                 }
               ],
               "best_matchup_details": [
-                {
-                  "rival": "Samuel",
-                  "W": 7,
-                  "D": 0,
-                  "L": 7,
-                  "matches": 14,
-                  "win_pct": 50.0,
-                  "draw_pct": 0.0,
-                  "loss_pct": 50.0,
-                  "seq": "DVVDVDVDDDVDVV",
-                  "last5": "DVDVV",
-                  "last10": "VDVDDDVDVV",
-                  "stk_win": 2,
-                  "stk_lose": 2
-                },
                 {
                   "rival": "Lucas",
                   "W": 1,
@@ -6082,6 +6067,21 @@
                   "last10": "VD",
                   "stk_win": 0,
                   "stk_lose": 0
+                },
+                {
+                  "rival": "Samuel",
+                  "W": 7,
+                  "D": 0,
+                  "L": 7,
+                  "matches": 14,
+                  "win_pct": 50.0,
+                  "draw_pct": 0.0,
+                  "loss_pct": 50.0,
+                  "seq": "DVVDVDVDDDVDVV",
+                  "last5": "DVDVV",
+                  "last10": "VDVDDDVDVV",
+                  "stk_win": 2,
+                  "stk_lose": 2
                 },
                 {
                   "rival": "Haidan",
