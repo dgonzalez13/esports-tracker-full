@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "analysis_scope": "historical TXT; h2h_alerts are operational JSONL-filtered",
-  "generated_at": "01/01/2027 21:22:17 CET",
+  "generated_at": "01/01/2027 21:23:54 CET",
   "league": "EADRIATIC",
   "files_count": 231,
   "data_from": "20260516",
@@ -560,10 +560,10 @@
         "Lucas",
         "Iron"
       ],
-      "target_repr": "{'Spartan', 'Nathan', 'Lucas', 'Haidan', 'Iron'}",
+      "target_repr": "{'Iron', 'Haidan', 'Lucas', 'Nathan', 'Spartan'}",
       "h2h_keys": [
-        "Nathan",
         "Haidan",
+        "Nathan",
         "Iron",
         "Lucas",
         "Spartan"
@@ -673,22 +673,12 @@
         {
           "position": 5,
           "player": "Iron",
-          "score": -59.67341482047364
+          "score": -59.673414820473646
         }
       ],
       "dominance": [
         {
-          "player": "Spartan",
-          "wins": 0,
-          "rivals": 4
-        },
-        {
-          "player": "Nathan",
-          "wins": 0,
-          "rivals": 4
-        },
-        {
-          "player": "Lucas",
+          "player": "Iron",
           "wins": 0,
           "rivals": 4
         },
@@ -698,7 +688,17 @@
           "rivals": 4
         },
         {
-          "player": "Iron",
+          "player": "Lucas",
+          "wins": 0,
+          "rivals": 4
+        },
+        {
+          "player": "Nathan",
+          "wins": 0,
+          "rivals": 4
+        },
+        {
+          "player": "Spartan",
           "wins": 0,
           "rivals": 4
         }
@@ -1362,7 +1362,7 @@
         "Cezar",
         "Adriano"
       ],
-      "target_repr": "{'Cezar', 'Donatello', 'Adriano', 'Cleo', 'Oliver'}",
+      "target_repr": "{'Donatello', 'Oliver', 'Adriano', 'Cleo', 'Cezar'}",
       "h2h_keys": [
         "Donatello",
         "Adriano",
@@ -1447,12 +1447,12 @@
       ],
       "dominance": [
         {
-          "player": "Cezar",
+          "player": "Donatello",
           "wins": 1,
           "rivals": 4
         },
         {
-          "player": "Donatello",
+          "player": "Oliver",
           "wins": 1,
           "rivals": 4
         },
@@ -1467,7 +1467,7 @@
           "rivals": 4
         },
         {
-          "player": "Oliver",
+          "player": "Cezar",
           "wins": 1,
           "rivals": 4
         }
@@ -2477,6 +2477,40 @@
           "recent_trend": "DOWN",
           "recent_sample_status": "COMPLETE",
           "recent_window_complete": true
+        },
+        {
+          "group_id": "amado-thug-slap-acid-walnut",
+          "group": "Amado / Thug / Slap / Acid / Walnut",
+          "player": "Acid",
+          "rival": "Slap",
+          "W": 1,
+          "D": 0,
+          "L": 0,
+          "matches": 1,
+          "win_pct": 100.0,
+          "draw_pct": 0.0,
+          "loss_pct": 0.0,
+          "seq": "V",
+          "last5": "V",
+          "last10": "V",
+          "stk_win": 1,
+          "stk_lose": 1,
+          "signal": "STRONG",
+          "confidence": "LOW SAMPLE",
+          "low_sample": true,
+          "recent_window": 20,
+          "recent_available": 1,
+          "recent_sequence": "V",
+          "recent_wins": 1,
+          "recent_draws": 0,
+          "recent_losses": 0,
+          "recent_win_pct": 100.0,
+          "recent_draw_pct": 0.0,
+          "recent_loss_pct": 0.0,
+          "recent_win_pct_delta": 0.0,
+          "recent_trend": "STABLE",
+          "recent_sample_status": "LOW_SAMPLE",
+          "recent_window_complete": false
         }
       ],
       "groups": [
@@ -2490,12 +2524,13 @@
             "Acid",
             "Walnut"
           ],
-          "target_repr": "{'Amado', 'Thug', 'Acid', 'Walnut', 'Slap'}",
+          "target_repr": "{'Thug', 'Amado', 'Walnut', 'Acid', 'Slap'}",
           "h2h_keys": [
             "Amado",
             "Walnut",
             "Thug",
-            "Acid"
+            "Acid",
+            "Slap"
           ],
           "coincidencias_5": 0,
           "coincidencias_4": 0,
@@ -2507,18 +2542,18 @@
           "power_ranking": [
             {
               "position": 1,
-              "player": "Slap",
-              "score": 0
+              "player": "Acid",
+              "score": 2.1116138763197583
             },
             {
               "position": 2,
               "player": "Amado",
-              "score": -14.110070257611248
+              "score": -10.300546448087438
             },
             {
               "position": 3,
-              "player": "Acid",
-              "score": -47.88838612368024
+              "player": "Slap",
+              "score": -50.0
             },
             {
               "position": 4,
@@ -2528,22 +2563,17 @@
             {
               "position": 5,
               "player": "Thug",
-              "score": -53.5418649591878
+              "score": -54.49424591156875
             }
           ],
           "dominance": [
-            {
-              "player": "Amado",
-              "wins": 0,
-              "rivals": 2
-            },
             {
               "player": "Thug",
               "wins": 0,
               "rivals": 3
             },
             {
-              "player": "Acid",
+              "player": "Amado",
               "wins": 0,
               "rivals": 2
             },
@@ -2553,9 +2583,14 @@
               "rivals": 3
             },
             {
+              "player": "Acid",
+              "wins": 1,
+              "rivals": 3
+            },
+            {
               "player": "Slap",
               "wins": 0,
-              "rivals": 0
+              "rivals": 1
             }
           ],
           "h2h_ranking": [
@@ -2567,48 +2602,63 @@
             },
             {
               "player": "Amado",
-              "score": 43.02325581395349,
-              "matches": 258,
-              "weighted_score": 11100.0
+              "score": 43.24324324324324,
+              "matches": 259,
+              "weighted_score": 11200.0
             },
             {
               "player": "Thug",
-              "score": 37.77777777777778,
-              "matches": 180,
+              "score": 37.569060773480665,
+              "matches": 181,
               "weighted_score": 6800.0
             },
             {
               "player": "Acid",
-              "score": 26.027397260273972,
-              "matches": 73,
-              "weighted_score": 1900.0
+              "score": 27.027027027027028,
+              "matches": 74,
+              "weighted_score": 2000.0
             },
             {
               "player": "Slap",
-              "score": 0,
-              "matches": 0,
-              "weighted_score": 0
+              "score": 0.0,
+              "matches": 1,
+              "weighted_score": 0.0
             }
           ],
           "betting": {
             "back": {
               "player": "Amado",
-              "score": 43.02325581395349,
-              "matches": 258,
-              "weighted_score": 11100.0,
+              "score": 43.24324324324324,
+              "matches": 259,
+              "weighted_score": 11200.0,
               "best_matchups": [
+                {
+                  "rival": "Thug",
+                  "win_pct": 46.666666666666664,
+                  "matches": 15
+                },
                 {
                   "rival": "Walnut",
                   "win_pct": 43.0327868852459,
                   "matches": 244
-                },
-                {
-                  "rival": "Thug",
-                  "win_pct": 42.857142857142854,
-                  "matches": 14
                 }
               ],
               "best_matchup_details": [
+                {
+                  "rival": "Thug",
+                  "W": 7,
+                  "D": 6,
+                  "L": 2,
+                  "matches": 15,
+                  "win_pct": 46.666666666666664,
+                  "draw_pct": 40.0,
+                  "loss_pct": 13.333333333333334,
+                  "seq": "DEVVEEVVEVVDEEV",
+                  "last5": "VDEEV",
+                  "last10": "EVVEVVDEEV",
+                  "stk_win": 1,
+                  "stk_lose": 3
+                },
                 {
                   "rival": "Walnut",
                   "W": 105,
@@ -2623,37 +2673,50 @@
                   "last10": "DVDEEEVDEE",
                   "stk_win": 0,
                   "stk_lose": 2
-                },
-                {
-                  "rival": "Thug",
-                  "W": 6,
-                  "D": 6,
-                  "L": 2,
-                  "matches": 14,
-                  "win_pct": 42.857142857142854,
-                  "draw_pct": 42.857142857142854,
-                  "loss_pct": 14.285714285714285,
-                  "seq": "DEVVEEVVEVVDEE",
-                  "last5": "VVDEE",
-                  "last10": "EEVVEVVDEE",
-                  "stk_win": 0,
-                  "stk_lose": 2
                 }
               ]
             },
             "lay": {
               "player": "Slap",
-              "score": 0,
-              "matches": 0,
-              "weighted_score": 0,
-              "worst_matchups": [],
-              "worst_matchup_details": []
+              "score": 0.0,
+              "matches": 1,
+              "weighted_score": 0.0,
+              "worst_matchups": [
+                {
+                  "rival": "Acid",
+                  "win_pct": 0.0,
+                  "matches": 1
+                }
+              ],
+              "worst_matchup_details": [
+                {
+                  "rival": "Acid",
+                  "W": 0,
+                  "D": 0,
+                  "L": 1,
+                  "matches": 1,
+                  "win_pct": 0.0,
+                  "draw_pct": 0.0,
+                  "loss_pct": 100.0,
+                  "seq": "D",
+                  "last5": "D",
+                  "last10": "D",
+                  "stk_win": 0,
+                  "stk_lose": 0
+                }
+              ]
             }
           },
           "head_to_head": [
             {
               "player": "Acid",
               "rivals": [
+                {
+                  "rival": "Slap",
+                  "win_pct": 100.0,
+                  "loss_pct": 0.0,
+                  "matches": 1
+                },
                 {
                   "rival": "Thug",
                   "win_pct": 25.64102564102564,
@@ -2673,15 +2736,26 @@
               "rivals": [
                 {
                   "rival": "Thug",
-                  "win_pct": 42.857142857142854,
-                  "loss_pct": 14.285714285714285,
-                  "matches": 14
+                  "win_pct": 46.666666666666664,
+                  "loss_pct": 13.333333333333334,
+                  "matches": 15
                 },
                 {
                   "rival": "Walnut",
                   "win_pct": 43.0327868852459,
                   "loss_pct": 27.86885245901639,
                   "matches": 244
+                }
+              ]
+            },
+            {
+              "player": "Slap",
+              "rivals": [
+                {
+                  "rival": "Acid",
+                  "win_pct": 0.0,
+                  "loss_pct": 100.0,
+                  "matches": 1
                 }
               ]
             },
@@ -2696,9 +2770,9 @@
                 },
                 {
                   "rival": "Amado",
-                  "win_pct": 14.285714285714285,
-                  "loss_pct": 42.857142857142854,
-                  "matches": 14
+                  "win_pct": 13.333333333333334,
+                  "loss_pct": 46.666666666666664,
+                  "matches": 15
                 },
                 {
                   "rival": "Walnut",
@@ -2737,6 +2811,21 @@
               "player": "Acid",
               "rivals": [
                 {
+                  "rival": "Slap",
+                  "W": 1,
+                  "D": 0,
+                  "L": 0,
+                  "matches": 1,
+                  "win_pct": 100.0,
+                  "draw_pct": 0.0,
+                  "loss_pct": 0.0,
+                  "seq": "V",
+                  "last5": "V",
+                  "last10": "V",
+                  "stk_win": 1,
+                  "stk_lose": 1
+                },
+                {
                   "rival": "Thug",
                   "W": 10,
                   "D": 12,
@@ -2773,18 +2862,18 @@
               "rivals": [
                 {
                   "rival": "Thug",
-                  "W": 6,
+                  "W": 7,
                   "D": 6,
                   "L": 2,
-                  "matches": 14,
-                  "win_pct": 42.857142857142854,
-                  "draw_pct": 42.857142857142854,
-                  "loss_pct": 14.285714285714285,
-                  "seq": "DEVVEEVVEVVDEE",
-                  "last5": "VVDEE",
-                  "last10": "EEVVEVVDEE",
-                  "stk_win": 0,
-                  "stk_lose": 2
+                  "matches": 15,
+                  "win_pct": 46.666666666666664,
+                  "draw_pct": 40.0,
+                  "loss_pct": 13.333333333333334,
+                  "seq": "DEVVEEVVEVVDEEV",
+                  "last5": "VDEEV",
+                  "last10": "EVVEVVDEEV",
+                  "stk_win": 1,
+                  "stk_lose": 3
                 },
                 {
                   "rival": "Walnut",
@@ -2800,6 +2889,26 @@
                   "last10": "DVDEEEVDEE",
                   "stk_win": 0,
                   "stk_lose": 2
+                }
+              ]
+            },
+            {
+              "player": "Slap",
+              "rivals": [
+                {
+                  "rival": "Acid",
+                  "W": 0,
+                  "D": 0,
+                  "L": 1,
+                  "matches": 1,
+                  "win_pct": 0.0,
+                  "draw_pct": 0.0,
+                  "loss_pct": 100.0,
+                  "seq": "D",
+                  "last5": "D",
+                  "last10": "D",
+                  "stk_win": 0,
+                  "stk_lose": 0
                 }
               ]
             },
@@ -2825,16 +2934,16 @@
                   "rival": "Amado",
                   "W": 2,
                   "D": 6,
-                  "L": 6,
-                  "matches": 14,
-                  "win_pct": 14.285714285714285,
-                  "draw_pct": 42.857142857142854,
-                  "loss_pct": 42.857142857142854,
-                  "seq": "VEDDEEDDEDDVEE",
-                  "last5": "DDVEE",
-                  "last10": "EEDDEDDVEE",
+                  "L": 7,
+                  "matches": 15,
+                  "win_pct": 13.333333333333334,
+                  "draw_pct": 40.0,
+                  "loss_pct": 46.666666666666664,
+                  "seq": "VEDDEEDDEDDVEED",
+                  "last5": "DVEED",
+                  "last10": "EDDEDDVEED",
                   "stk_win": 0,
-                  "stk_lose": 3
+                  "stk_lose": 0
                 },
                 {
                   "rival": "Walnut",
@@ -2915,12 +3024,12 @@
             "King",
             "Habibi"
           ],
-          "target_repr": "{'Habibi', 'Vendetta', 'King', 'Fred', 'Hulk'}",
+          "target_repr": "{'Hulk', 'Habibi', 'King', 'Vendetta', 'Fred'}",
           "h2h_keys": [
             "Vendetta",
             "Fred",
-            "Habibi",
             "Hulk",
+            "Habibi",
             "King"
           ],
           "coincidencias_5": 0,
@@ -2990,7 +3099,7 @@
             {
               "position": 4,
               "player": "Vendetta",
-              "score": -55.33232568218599
+              "score": -55.33232568218598
             },
             {
               "position": 5,
@@ -3000,12 +3109,12 @@
           ],
           "dominance": [
             {
-              "player": "Habibi",
-              "wins": 0,
-              "rivals": 4
+              "player": "Hulk",
+              "wins": 1,
+              "rivals": 3
             },
             {
-              "player": "Vendetta",
+              "player": "Habibi",
               "wins": 0,
               "rivals": 4
             },
@@ -3015,13 +3124,13 @@
               "rivals": 4
             },
             {
-              "player": "Fred",
+              "player": "Vendetta",
               "wins": 0,
-              "rivals": 3
+              "rivals": 4
             },
             {
-              "player": "Hulk",
-              "wins": 1,
+              "player": "Fred",
+              "wins": 0,
               "rivals": 3
             }
           ],
@@ -4194,10 +4303,10 @@
             "Lucas",
             "Iron"
           ],
-          "target_repr": "{'Spartan', 'Nathan', 'Lucas', 'Haidan', 'Iron'}",
+          "target_repr": "{'Iron', 'Haidan', 'Lucas', 'Nathan', 'Spartan'}",
           "h2h_keys": [
-            "Nathan",
             "Haidan",
+            "Nathan",
             "Iron",
             "Lucas",
             "Spartan"
@@ -4307,22 +4416,12 @@
             {
               "position": 5,
               "player": "Iron",
-              "score": -59.67341482047364
+              "score": -59.673414820473646
             }
           ],
           "dominance": [
             {
-              "player": "Spartan",
-              "wins": 0,
-              "rivals": 4
-            },
-            {
-              "player": "Nathan",
-              "wins": 0,
-              "rivals": 4
-            },
-            {
-              "player": "Lucas",
+              "player": "Iron",
               "wins": 0,
               "rivals": 4
             },
@@ -4332,7 +4431,17 @@
               "rivals": 4
             },
             {
-              "player": "Iron",
+              "player": "Lucas",
+              "wins": 0,
+              "rivals": 4
+            },
+            {
+              "player": "Nathan",
+              "wins": 0,
+              "rivals": 4
+            },
+            {
+              "player": "Spartan",
               "wins": 0,
               "rivals": 4
             }
@@ -4996,7 +5105,7 @@
             "Cezar",
             "Adriano"
           ],
-          "target_repr": "{'Cezar', 'Donatello', 'Adriano', 'Cleo', 'Oliver'}",
+          "target_repr": "{'Donatello', 'Oliver', 'Adriano', 'Cleo', 'Cezar'}",
           "h2h_keys": [
             "Donatello",
             "Adriano",
@@ -5081,12 +5190,12 @@
           ],
           "dominance": [
             {
-              "player": "Cezar",
+              "player": "Donatello",
               "wins": 1,
               "rivals": 4
             },
             {
-              "player": "Donatello",
+              "player": "Oliver",
               "wins": 1,
               "rivals": 4
             },
@@ -5101,7 +5210,7 @@
               "rivals": 4
             },
             {
-              "player": "Oliver",
+              "player": "Cezar",
               "wins": 1,
               "rivals": 4
             }
